@@ -1,0 +1,17 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/grant_test
+    username: myuser
+    password: mypassword
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+  flyway:
+    enabled: false # 在隔離測試中通常交由 hibernate ddl-auto 或另行配置
+
+logging:
+  level:
+    root: WARN
+    com.grant.financial: INFO

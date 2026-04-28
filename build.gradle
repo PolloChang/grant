@@ -1,10 +1,12 @@
 plugins {
     id 'java'
+    id 'war'
     id 'org.springframework.boot' version '3.4.0'
     id 'io.spring.dependency-management' version '1.1.6'
+    id 'com.diffplug.spotless' version '6.25.0'
 }
 
-group = 'com.master.ai'
+group = 'com.grant.financial'
 version = '1.0.0-SNAPSHOT'
 
 java {
@@ -23,26 +25,51 @@ repositories {
 }
 
 dependencies {
-    // Spring Boot Core & JPA
+    // Spring Boot Core
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    providedRuntime 'org.springframework.boot:spring-boot-starter-tomcat'
+    
+    // Data & ORM & Auditing
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.hibernate.orm:hibernate-envers'
     
-    // Picocli integration
-    implementation 'info.picocli:picocli-spring-boot-starter:4.7.6'
-    
-    // PostgreSQL 17 Driver
+    // Database & Migration
     runtimeOnly 'org.postgresql:postgresql'
+    implementation 'org.flywaydb:flyway-core'
+    implementation 'org.flywaydb:flyway-database-postgresql'
     
-    // Lombok (Optional but recommended for boilerplate)
+    // Security
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    
+    // View Layer
+    implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
+    implementation 'org.thymeleaf.extras:thymeleaf-extras-springsecurity6'
+    
+    // QueryDSL
+    implementation 'com.querydsl:querydsl-jpa:5.1.0:jakarta'
+    annotationProcessor 'com.querydsl:querydsl-apt:5.1.0:jakarta'
+    annotationProcessor 'jakarta.persistence:jakarta.persistence-api'
+    
+    // Apache POI (Excel)
+    implementation 'org.apache.poi:poi-ooxml:5.2.5'
+    
+    // Lombok
     compileOnly 'org.projectlombok:lombok'
     annotationProcessor 'org.projectlombok:lombok'
 
     // Testing
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.security:spring-security-test'
+}
+
+spotless {
+    java {
+        googleJavaFormat()
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {
-    options.compilerArgs << "-parameters" // 保留參數名稱供 Reflection 使用 (對 Spring 有利)
-    // 如果需要啟用 Java 預覽特性，可加入: options.compilerArgs << "--enable-preview"
+    options.compilerArgs << "-parameters"
 }
 
 tasks.named('test') {

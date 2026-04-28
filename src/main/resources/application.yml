@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: grant-financial-system
+  profiles:
+    active: dev
+  threads:
+    virtual:
+      enabled: true
+
+  jpa:
+    open-in-view: false
