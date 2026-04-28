@@ -16,8 +16,22 @@
 
 ## 合作文件
 
-* 任務清單: [02-1-task-list.md](./02-1-task-list.md)
-* Bug清單: [02-2-bug-list.md](./02-2-bug-list.md)
+* 開發計畫與進度 (SSOT): `docs/PLAN.md`
+* Phase 1 實作細節: `docs/PHASE1-IMPLEMENTATION-PLAN.md` 
+* Phase 1 完工總結: `docs/PHASE1-WALKTHROUGH.md`
+
+## 雙 AI 並行開發與 Git 分支策略 (Parallel Workflow)
+
+為了讓 Gemini (實作) 與 Jules (測試) 能夠**同時平行運作**，團隊必須遵守以下協作機制：
+
+1. **分支實體隔離**：
+   - Gemini 負責開發，操作範圍絕大部分在 `src/main/java/`，從 `main` 分支切出例如 `feature/phaseX` 進行後端實作。
+   - Jules 負責測試，操作範圍絕大部分在 `src/test/java/`，從 `main` 切出例如 `test/phaseX-coverage` 撰寫測試。
+   - 因為實體檔案路徑隔離，雙方平行建立 PR (Pull Request) 時**幾乎不會發生合併衝突 (Merge Conflict)**。
+2. **Bug 回報與修復機制**：
+   - Jules 在撰寫整合測試時若發現 Phase 1 的邏輯有漏洞 (例如 Optimistic Locking 沒生效)，**不得擅自修改 `src/main/` 的程式碼**。
+   - Jules 應撰寫一份 `QA-REPORT.md` (或直接利用 GitHub Issue)，將失敗的測試案例記錄下來。
+   - PM 收到報告後，再切換請 Gemini 依據報錯修補 `src/main/` 內的邏輯。
 
 ## git message specification
 
