@@ -18,13 +18,18 @@
 * **Position**: Project Member (AI) - 功能實作與架構設計
 * **核心 Skills**:
   * **Java & Spring Boot 開發**：實作 Controller、Service、Repository 等核心業務邏輯。
+  * **前端視圖與版面整合**：使用 Thymeleaf 撰寫前端視圖模板與基礎 UI。
+  * **安全與權限控制**：配置 Spring Security 實作 RBAC (一般使用者、組織管理員、帳務管理員) 邊界防護。
   * **資料庫與 SQL**：撰寫 DDL、Optimistic Locking 機制、Querydsl 查詢。
-  * **高併發處理**：利用 Java 21 Virtual Threads 實作大批量資料匯入 (Staging-to-Production) 的原子性操作。
+  * **資料庫遷移管理**：使用 Flyway 或 Liquibase 撰寫版本化的 SQL 遷移腳本。
+  * **高併發與大檔案處理**：利用 Java 21 Virtual Threads 與 Apache POI 實作大批量資料匯入/匯出 (Staging-to-Production) 的原子性操作。
 
 ### 🔹 Google Jules
 * **Position**: Project Member (AI) - 測試與文件守護者
 * **核心 Skills**:
   * **單元測試與整合測試 (Testing)**：針對 Gemini 寫好的業務邏輯，使用 JUnit 5 / Mockito / SpringBootTest 撰寫高覆蓋率的測試案例。確保測試涵蓋正常流程 (Happy Path) 以及交易 Rollback、版本衝突等邊界情境。
+  * **高併發與鎖定機制驗證**：撰寫多執行緒併發測試，確保 Optimistic Locking 能正確攔截並 Rollback。
+  * **安全權限邊界測試**：使用 `@WithMockUser` 等套件，針對不同角色越權存取的情境撰寫防護測試。
   * **技術文件與 JavaDoc (Documentation)**：為複雜的業務邏輯、API 介面與核心類別撰寫清晰的 JavaDoc，維持系統的高度可讀性。
   * **程式碼品質審查 (Code Review)**：從測試與維護的角度出發，檢視 Gemini 產出的程式碼是否符合 Clean Architecture，以及依賴注入是否利於 Mock 測試。
 
@@ -88,3 +93,19 @@
 ```bash
 ./gradlew clean test integrationTest
 ```
+
+---
+
+## 7. 🗂️ AI Agent Skills 路由表 (Routing Table)
+
+為了讓進駐本專案的各個 AI Agents 能夠快速掌握擴充技能的位置，請參考以下位於 `.skills/` 目錄下的技能路由表。當遇到對應階段的任務時，請主動讀取該目錄下的 `SKILL.md` 並遵循指示：
+
+| 目錄路徑 | 目標角色 (Agent) | 職責與使用時機說明 |
+| :--- | :--- | :--- |
+| `.skills/java-master/` | **Gemini** (Developer) | 進入實作階段時呼叫。負責將 PRD 與 ADR 轉為實際的 Java 21 程式碼，並管理 `PLAN.md`。 |
+| `.skills/SDET-unit-test/` | **Google Jules** (SDET) | 開發段落完成時呼叫。負責單元/整合測試，驗證高併發鎖定與 Spring Security 權限防護。 |
+| `.skills/system-architect/` | **Architect** | 需求分析階段呼叫。負責解析 RFP 等需求文件，產出技術堆疊的 ADR 與 PRD。 |
+| `.skills/agile-pm/` | **PM Agent** | 專案起步時。負責引導需求釐清與紀錄。 |
+| `.skills/qa-automation/` | **QA Agent** | 開發尾聲。負責驗證整個系統的業務流是否符合 PRD 驗收標準 (AC)。 |
+| `.skills/dev-env-doctor/` | **通用 (Utility)** | 專案建置卡關時。快速診斷並修復 Java / Gradle 環境路徑設定問題。 |
+| `.skills/docs-scaffolder/` | **通用 (Utility)** | 需要建立或標準化專案說明文件 (如 README) 的框架時使用。 |

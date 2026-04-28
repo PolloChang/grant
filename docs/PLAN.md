@@ -3,14 +3,20 @@
 ## Phase 1: 專案基礎建設與資料庫骨架
 1. **專案初始化**：
    - 初始化 Gradle 8.x 專案。
-   - 配置 `build.gradle` 依賴：Spring Boot 3.x Web, Spring Data JPA, Querydsl, PostgreSQL Driver, Lombok, Thymeleaf。
+   - 配置 `build.gradle` 依賴：Spring Boot 3.x Web, Spring Security, Spring Data JPA, Querydsl, PostgreSQL Driver, Flyway, Lombok, Thymeleaf。
    - 配置 Spotless 插件，強制執行 Google Java Style。
 2. **核心架構配置**：
-   - 設定 `application.yml` (連線池 HikariCP, JPA 屬性, 啟動 Virtual Threads)。
+   - 設定 Spring Profiles 環境隔離配置：
+     - `application.yml`: 共通設定 (如啟動 Virtual Threads)。
+     - `application-dev.yml`: 開發環境 (開發用 DB 連線、Log 級別)。
+     - `application-test.yml`: 測試環境 (隔離測試資料庫配置)。
+     - `application-prod.yml`: 正式環境 (正式 DB 與連線池優化配置)。
+   - 配置系統日誌框架 (SLF4J + `logback-spring.xml`)，記錄核心交易與原子性軌跡。
    - 建立 `SpringBootServletInitializer` 以支援 WAR 打包機制。
-3. **基礎領域模型 (Entity)**：
+3. **基礎領域模型 (Entity) 與遷移檔**：
    - 建立抽象的 `BaseEntity` 或實作具有 `UID` (UUID), `TX_ID`, `VERSION` (@Version) 以及 `STATUS` 等核心欄位的資料庫結構。
    - 配置 Optimistic Locking 的例外攔截與重試機制準備。
+   - 建立 Flyway 首版 SQL 遷移檔 (`V1__init_schema.sql`)。
 
 ## Phase 2: 業務邏輯實作 (核心 CRUD)
 1. 實作「不可變」的帳務寫入邏輯 (Repository & Service)。

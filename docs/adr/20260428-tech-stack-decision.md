@@ -8,7 +8,10 @@
 我們決定採用以下技術堆疊：
 - **程式語言**: Java 21 (LTS)。
 - **後端框架**: Spring Boot 3.x (Servlet Mode / WAR Packaging)。
+- **安全防護**: Spring Security (處理 RBAC 角色與權限管理)。
 - **資料庫與 ORM**: PostgreSQL 14+ (支援 Oracle DB 切換) 搭配 Spring Data JPA + Querydsl。
+- **資料庫遷移**: Flyway (負責版本化管理資料表結構變更)。
+- **系統日誌**: SLF4J + Logback (搭配 Lombok `@Slf4j` 處理全域系統操作與 ACID 軌跡追蹤)。
 - **視圖層**: Thymeleaf。
 - **併發處理**: Java 21 Virtual Threads。
 - **Excel 處理**: Apache POI (負責 Excel 檔案的匯出與匯入解析)。
