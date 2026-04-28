@@ -14,6 +14,11 @@
   * Position: Project Member(AI)
   * 負責實做單元測試 與 Java doc
 
+## 合作文件
+
+* 任務清單: [02-1-task-list.md](./02-1-task-list.md)
+* Bug清單: [02-2-bug-list.md](./02-2-bug-list.md)
+
 ## git message specification
 
 ### **Commit Message 規範組成：**
