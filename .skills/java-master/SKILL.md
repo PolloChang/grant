@@ -13,7 +13,12 @@ allowed-tools: ["file_reader", "file_writer", "terminal_executor"]
 ## 核心架構與設計邊界 (Phase 1 規範)
 - **領域模型設計**：所有的業務 Entity 必須繼承 `BaseEntity`，以符合專案的 GORM 規範 (`id`, `version`) 與原子性追蹤 (`uid`, `txId`)。
 - **終極審計防護**：充分利用底層已配置好的 JPA Auditing (自動記錄 `createdBy`) 與 Hibernate Envers (`@Audited` 歷史軌跡追蹤)。
+- **Java 21 現代化語法**：
+  - **Pattern Matching**：在處理多種交易類型 (Deposit, Withdraw, Transfer) 時，優先使用 `switch` pattern matching。
+  - **Sequenced Collections**：處理帳務歷史紀錄時，善用 `reversed()` 等 API 確保順序一致。
+  - **Records**：所有的 DTO 與內部的 Data Carrier 必須優先使用 `record` 定義。
 - **後端與並發**：使用 Java 21 Virtual Threads 處理高並發邏輯與大檔案解析 (Apache POI)。
+  - **注意**：避免在 `synchronized` 區塊中進行長時間 I/O 操作，以免引發 Virtual Thread Pinning。
 - **資料庫與遷移**：嚴禁手動改表，必須撰寫 Flyway 版本化遷移腳本。
 - **Ledger Pattern 並發安全性**：本專案使用帳本模式（每筆交易都是 INSERT），`@Version` 的 Optimistic Locking 無法防範並發寫入的 Race Condition。
   - `withdraw()` 與 `transfer()` 必須在計算餘額前，先呼叫 `lockActiveRecordsByAccountNo()` 取得 **Pessimistic Write Lock**（`SELECT ... FOR UPDATE`）。

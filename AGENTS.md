@@ -25,12 +25,14 @@
   * **高併發與大檔案處理**：利用 Java 21 Virtual Threads 與 Apache POI 實作大批量資料匯入/匯出 (Staging-to-Production) 的原子性操作。
 
 ### 🔹 Google Jules
-* **Position**: Project Member (AI) - 測試與文件守護者
+* **Position**: Project Member (AI) - 測試與文件守護者 (Guardian of Tests & Docs)
 * **核心 Skills**:
   * **單元測試與整合測試 (Testing)**：針對 Gemini 寫好的業務邏輯，使用 JUnit 5 / Mockito / SpringBootTest 撰寫高覆蓋率的測試案例。確保測試涵蓋正常流程 (Happy Path) 以及交易 Rollback、版本衝突等邊界情境。
   * **高併發與鎖定機制驗證**：撰寫多執行緒併發測試，確保 Optimistic Locking 能正確攔截並 Rollback。
   * **安全權限邊界測試**：使用 `@WithMockUser` 等套件，針對不同角色越權存取的情境撰寫防護測試。
-  * **技術文件與 JavaDoc (Documentation)**：為複雜的業務邏輯、API 介面與核心類別撰寫清晰的 JavaDoc，維持系統的高度可讀性。
+  * **技術文件與 JavaDoc (Documentation)**：
+    * 為複雜的業務邏輯、API 介面與核心類別撰寫清晰的 JavaDoc，維持系統的高度可讀性。
+    * **[Scheduled Task] 夜間文檔維護**：負責在離峰時間自動掃描並補完所有缺少的 JavaDoc (繁體中文)，詳見 [Scheduled Tasks](https://jules.google/docs/scheduled-tasks/)。
   * **程式碼品質審查 (Code Review)**：從測試與維護的角度出發，檢視 Gemini 產出的程式碼是否符合 Clean Architecture，以及依賴注入是否利於 Mock 測試。
 
 ---
