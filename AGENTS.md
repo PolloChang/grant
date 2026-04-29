@@ -109,3 +109,4 @@
 | `.skills/qa-automation/` | **QA Agent** | 開發尾聲。負責驗證整個系統的業務流是否符合 PRD 驗收標準 (AC)。 |
 | `.skills/dev-env-doctor/` | **通用 (Utility)** | 專案建置卡關時。快速診斷並修復 Java / Gradle 環境路徑設定問題。 |
 | `.skills/docs-scaffolder/` | **通用 (Utility)** | 需要建立或標準化專案說明文件 (如 README) 的框架時使用。 |
+| `.skills/java-bolt/` | **Gemini** (Bolt ⚡) | 效能優化專用。每次識別並實作一個可量測的後端效能改進（N+1、Index、Batch、Virtual Threads）。不碰測試檔案。 |
