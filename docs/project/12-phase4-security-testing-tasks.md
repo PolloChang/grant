@@ -1,0 +1,10 @@
+- [x] Create `AdminTestController` in test source set to verify admin-only paths.
+- [x] Implement `SecurityRBAC_IT` integration tests.
+    - [x] Test public access paths (`/login`, static resources).
+    - [x] Test authentication wall for `/` and `/api/v1/**`.
+    - [x] Test `ROLE_USER` access to `/api/v1/transactions/**`.
+    - [x] Test `ROLE_FINANCE_ADMIN` and `ROLE_ORG_ADMIN` access to `/api/v1/admin/**`.
+    - [x] Test access denial scenarios.
+    - [x] Test form login functionality.
+- [x] Run tests and fix any configuration issues.
+- [x] Verify test results and document walkthrough.
