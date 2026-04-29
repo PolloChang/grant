@@ -27,3 +27,124 @@ allowed-tools: ["file_reader", "file_writer", "terminal_executor"]
 ## 文件維護
 
 - 必須為複雜的業務邏輯與 API 介面撰寫清晰的 **JavaDoc**，不僅描述「做什麼 (What)」，更要解釋「為什麼這樣設計 (Why)」。
+
+---
+
+## ⚠️ 已知陷阱 (Known Pitfalls) — 從 Phase 1 QA 修復中學到的教訓
+
+### 陷阱 1：Optimistic Locking 測試必須使用獨立的 Transaction
+
+**症狀**：`should_ThrowOptimisticLockException_When_ConcurrentUpdate` 測試沒有拋出 `ObjectOptimisticLockingFailureException`，反而靜默通過（或第二次 update 成功）。
+
+**根本原因**：在同一個 `@Transactional` 測試方法內，JPA 的 **first-level cache（一級快取）** 會讓兩次 `findById` 回傳的是同一個物件參考。第二次 `saveAndFlush` 實際上是更新同一個 entity 物件，版本號已經是最新值，不會觸發衝突。
+
+**正確做法**：
+- **移除** class-level `@Transactional`。
+- 改用 `TransactionTemplate` 將每個「session」包在獨立、真實 commit 的 transaction 中。
+- 對 stale entity 手動設定舊的 `version` 值（例如 `staleEntity.setVersion(0L)`）來模擬另一個 session 讀到舊狀態。
+
+```java
+// ✅ 正確範例
+@Test
+void should_ThrowOptimisticLockException_When_ConcurrentUpdate() {
+    Long savedId = transactionTemplate.execute(status -> {
+        // ... 儲存 entity，version = 0
+    });
+
+    // Tx-1 commit → version 變為 1
+    transactionTemplate.executeWithoutResult(status -> {
+        TestAccountEntity tx1 = repo.findById(savedId).orElseThrow();
+        tx1.setName("Tx1 Update");
+        repo.saveAndFlush(tx1);
+    });
+
+    // 模擬 stale Tx-2，強制 version = 0
+    TestAccountEntity staleEntity = transactionTemplate.execute(status -> {
+        TestAccountEntity e = repo.findById(savedId).orElseThrow();
+        e.getName(); // force load
+        status.setRollbackOnly();
+        return e;
+    });
+    staleEntity.setVersion(0L); // 回退到舊版本
+
+    // Act & Assert
+    assertThrows(ObjectOptimisticLockingFailureException.class, () ->
+        transactionTemplate.executeWithoutResult(status ->
+            repo.saveAndFlush(staleEntity)));
+}
+```
+
+---
+
+### 陷阱 2：Hibernate Envers 測試絕對不能加 class-level `@Transactional`
+
+**症狀**：`AuditReader.getRevisions(...)` 回傳空 list `[]`，`should_TrackHistory_When_EntityUpdated` 斷言 `hasSizeGreaterThanOrEqualTo(2)` 失敗。
+
+**根本原因**：Hibernate Envers 只在 **transaction commit 完成之後** 才將 revision 資料寫入 `*_AUD` 表。標準的 `@Transactional` 整合測試會在測試結束後 **rollback**，導致 Envers 永遠沒有機會把 audit rows 寫入資料庫，`AuditReader` 自然查不到任何記錄。
+
+**正確做法**：
+- **移除** class-level `@Transactional`（如果整個類別有 Envers 測試就全移除）。
+- 所有「寫入 + 查詢 Envers」的動作改用 `TransactionTemplate` 分成多個步驟執行，讓每個步驟真實 commit。
+- 在 `@AfterEach` 手動用 `TransactionTemplate` 清理測試資料，代替 rollback 的隔離效果。
+
+```java
+// ✅ 正確範例（無 @Transactional on class）
+@SpringBootTest
+@ActiveProfiles("test")
+class BaseEntityAuditTest {
+
+    @Autowired TransactionTemplate transactionTemplate;
+
+    @AfterEach
+    void tearDown() {
+        transactionTemplate.executeWithoutResult(s -> repo.deleteAll());
+    }
+
+    @Test
+    void should_TrackHistory_When_EntityUpdated() {
+        // Tx-1: INSERT → revision 1
+        Long id = transactionTemplate.execute(s -> {
+            var e = new TestAccountEntity();
+            e.setAccountName("Initial");
+            return repo.saveAndFlush(e).getId();
+        });
+
+        // Tx-2: UPDATE → revision 2
+        transactionTemplate.executeWithoutResult(s -> {
+            var e = repo.findById(id).orElseThrow();
+            e.setAccountName("Updated");
+            repo.saveAndFlush(e);
+        });
+
+        // Tx-3: assert Envers revisions
+        transactionTemplate.executeWithoutResult(s -> {
+            AuditReader reader = AuditReaderFactory.get(entityManager);
+            List<Number> revisions = reader.getRevisions(TestAccountEntity.class, id);
+            assertThat(revisions).hasSizeGreaterThanOrEqualTo(2);
+        });
+    }
+}
+```
+
+---
+
+### 陷阱 3：測試程式碼需要獨立的 Lombok 依賴設定
+
+**症狀**：測試類別中無法使用 `@Getter`、`@Setter`、`@Builder` 等 Lombok 標註，或編譯時出現找不到方法的錯誤。
+
+**根本原因**：Gradle 的 `compileOnly` 與 `annotationProcessor` 設定**不會自動繼承到測試 sourceSet**。
+
+**正確做法**：在 `build.gradle` 中加入 `testCompileOnly` 與 `testAnnotationProcessor`：
+
+```groovy
+// build.gradle
+dependencies {
+    // Lombok for main source
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+
+    // ✅ Lombok for test source（缺少這兩行會導致測試無法使用 Lombok）
+    testCompileOnly 'org.projectlombok:lombok'
+    testAnnotationProcessor 'org.projectlombok:lombok'
+}
+```
