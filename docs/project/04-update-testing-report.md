@@ -27,11 +27,17 @@ This report details the execution process and results of boundary and security t
 | `updateTransaction_OptimisticLocking` | Concurrent update error mapping | ✅ PASS | Returns 409 Conflict with custom error message. |
 | `updateTransaction_Unauthorized` | Unauthenticated request | ✅ PASS | Returns 401 Unauthorized. |
 
+### 3.3 Integration & Concurrency Layer (TransactionServiceConcurrencyIT)
+| Test Case | Scenario | Result | Note |
+| :--- | :--- | :--- | :--- |
+| `testConcurrentWithdrawals` | High-concurrency withdrawals (50 threads) | ✅ PASS | Verified **Pessimistic Locking** (`SELECT ... FOR UPDATE`) prevents negative balances. Excess requests correctly throw `InsufficientFundsException`. |
+
 ## 4. Key Findings
-- **Optimistic Locking**: The system correctly identifies version mismatches using the `@Version` field, preventing lost updates in high-concurrency scenarios.
-- **Atomicity**: The "Reversal + New Record" pattern is successfully implemented and verified.
+- **Pessimistic Locking & Balance Integrity**: Successfully implemented pessimistic locking in `TransactionService` to handle concurrent withdrawals, ensuring the balance never drops below zero and effectively eliminating race conditions.
+- **Optimistic Locking**: The system correctly identifies version mismatches on transaction updates using the `@Version` field, preventing lost updates during concurrent edits.
+- **Atomicity**: The "Reversal + New Record" pattern is successfully implemented and verified for atomic updates.
 - **Validation**: DTO-level constraints (`@Positive`, `@NotBlank`) effectively block invalid data before reaching the service layer.
 - **Security**: The `/api/v1/transactions/**` endpoints are protected and require valid authentication.
 
 ## 5. Conclusion
-The Atomic Update logic is robust against boundary conditions and concurrent access. All security and business rules are enforced as specified in the PRD/RFP.
+The transaction management system, encompassing both CRUD updates and balance operations, is robust against boundary conditions and concurrent access. The combination of pessimistic locking for concurrent balance checks and optimistic locking for record updates fully satisfies the ACID and atomicity requirements specified in the PRD/RFP.
