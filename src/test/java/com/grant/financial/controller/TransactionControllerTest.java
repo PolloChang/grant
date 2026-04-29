@@ -17,7 +17,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -30,7 +30,7 @@ public class TransactionControllerTest {
 
   @Autowired private ObjectMapper objectMapper;
 
-  @MockBean private TransactionService transactionService;
+  @MockitoBean private TransactionService transactionService;
 
   @Test
   @WithMockUser

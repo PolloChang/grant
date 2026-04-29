@@ -11,6 +11,7 @@ import com.grant.financial.exception.TransactionReversalException;
 import com.grant.financial.repository.AccountRecordRepository;
 import java.math.BigDecimal;
 import java.util.Collections;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -26,11 +27,7 @@ public class TransactionServiceTest {
 
   @InjectMocks private TransactionService transactionService;
 
-  @BeforeEach
-  void setUp() {
-    // Reset mocks before each test
-    reset(accountRecordRepository);
-  }
+
 
   @Test
   void testGetBalance_Success() {
@@ -290,8 +287,28 @@ public class TransactionServiceTest {
     when(accountRecordRepository.findByUid(uid)).thenReturn(java.util.Optional.of(oldRecord));
 
     // Act & Assert
-    IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, 
-        () -> transactionService.updateTransaction(uid, request));
-    assertTrue(exception.getMessage().contains("active records"));
+    IllegalArgumentException exception =
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> transactionService.updateTransaction(uid, request));
+    assertTrue(exception.getMessage().contains("Only active records can be updated"));
+  }
+
+  @Test
+  void testUpdateTransaction_UidNotFound_ThrowsException() {
+    // Arrange
+    UUID uid = UUID.randomUUID();
+    AtomicUpdateRequest request =
+        new AtomicUpdateRequest(new BigDecimal("150.00"), "USD", "Updated", 1L);
+
+    when(accountRecordRepository.findByUid(uid)).thenReturn(Optional.empty());
+
+    // Act & Assert
+    IllegalArgumentException exception =
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> transactionService.updateTransaction(uid, request));
+    assertTrue(exception.getMessage().contains("Record not found for uid"));
+    verify(accountRecordRepository, never()).save(any(AccountRecord.class));
   }
 }
