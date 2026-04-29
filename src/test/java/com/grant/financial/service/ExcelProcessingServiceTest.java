@@ -42,12 +42,12 @@ public class ExcelProcessingServiceTest {
       // Data row
       Row row = sheet.createRow(1);
       row.createCell(0).setCellValue("ACC123"); // Account (index 0)
-      row.createCell(1).setCellValue("USD");    // Currency (index 1)
-      row.createCell(2).setCellValue("收入");    // Type (index 2)
-      row.createCell(5).setCellValue(1500.50);  // Amount (index 5)
+      row.createCell(1).setCellValue("USD"); // Currency (index 1)
+      row.createCell(2).setCellValue("收入"); // Type (index 2)
+      row.createCell(5).setCellValue(1500.50); // Amount (index 5)
       row.createCell(8).setCellValue("Freelance"); // Name (index 8)
       row.createCell(10).setCellValue("2024/1/15"); // Date (index 10)
-      row.createCell(11).setCellValue("09:45");     // Time (index 11)
+      row.createCell(11).setCellValue("09:45"); // Time (index 11)
 
       workbook.write(bos);
     }
@@ -85,7 +85,7 @@ public class ExcelProcessingServiceTest {
       row.createCell(0).setCellValue("ACC123");
       row.createCell(5).setCellValue(500.0);
       row.createCell(10).setCellValue("INVALID-DATE");
-      
+
       workbook.write(bos);
     }
     ByteArrayInputStream bis = new ByteArrayInputStream(bos.toByteArray());

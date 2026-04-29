@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Financial Management System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">Grant Financial</div>
+        <div class="nav-user">
+            <span class="user-greeting">Hello, <span sec:authentication="name">User</span></span>
+            <span class="user-role badge" sec:authentication="principal.authorities">ROLE_USER</span>
+            <form th:action="@{/logout}" method="post" class="inline-form">
+                <button type="submit" class="btn btn-sm btn-outline">Logout</button>
+            </form>
+        </div>
+    </nav>
+
+    <main class="dashboard-container">
+        <header class="page-header">
+            <h2>System Dashboard</h2>
+            <p>Overview of your financial atomic operations.</p>
+        </header>
+
+        <div class="cards-grid">
+            <div class="card stat-card" sec:authorize="hasAnyRole('FINANCE_ADMIN', 'ORG_ADMIN')">
+                <div class="card-icon admin-icon">🛡️</div>
+                <div class="card-content">
+                    <h3>Admin Controls</h3>
+                    <p>Manage organizations and system wide settings.</p>
+                    <a href="#" class="btn btn-primary mt-3">Go to Settings</a>
+                </div>
+            </div>
+
+            <div class="card stat-card">
+                <div class="card-icon upload-icon">📄</div>
+                <div class="card-content">
+                    <h3>Excel Import</h3>
+                    <p>Upload batch transactions for staging and atomic commit.</p>
+                    <a href="/api/v1/transactions/batch/export" class="btn btn-secondary mt-3">Download Template</a>
+                </div>
+            </div>
+            
+            <div class="card stat-card">
+                <div class="card-icon wallet-icon">💰</div>
+                <div class="card-content">
+                    <h3>My Accounts</h3>
+                    <p>View personal balances and transaction history.</p>
+                    <button class="btn btn-outline mt-3">View History</button>
+                </div>
+            </div>
+        </div>
+        
+        <section class="recent-activity">
+            <h3>Recent Activity</h3>
+            <div class="activity-list">
+                <div class="empty-state">
+                    No recent transactions to display.
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

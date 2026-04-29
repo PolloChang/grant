@@ -43,3 +43,13 @@ allowed-tools: ["file_reader", "file_writer", "terminal_executor"]
 - 系統編譯成功，完成 `docs/PLAN.md` 階段性任務。
 - **[重要] 成果同步**：將產出的 `walkthrough.md` 同步至 `docs/project/` 目錄下。
 - 向使用者報告進度，後續測試將交由 SDET (Google Jules) 負責驗證。
+
+## 常見錯誤與教訓 (Lessons Learned)
+
+1. **PostgreSQL UUID 函數相容性**：
+   - 專案預設的 `uuid-ossp` 擴充功能僅支援到 `uuid_generate_v4()`。若需在 Flyway SQL 腳本中生成 UUID，請使用 `uuid_generate_v4()`，切勿使用 `v7`，否則會引發 `function does not exist` 錯誤。
+2. **Flyway 與密碼雜湊設定 (BCrypt)**：
+   - 在 SQL 遷移腳本中建立預設帳號時，必須確保手動寫入的 Password Hash 是經過 BCrypt 正確加密的結果，且字首為 Spring Security 支援的 `$2a$`。不可隨意貼上來源不明的亂碼，否則會導致登入功能完全失效。
+3. **Flyway Checksum 與錯誤修復原則**：
+   - 如果 Flyway 腳本**執行失敗且被 Rollback** (如 DDL 語法錯誤且資料庫未紀錄)，可以直接修改該腳本。
+   - 如果 Flyway 腳本**已成功執行並記錄在 `flyway_schema_history`**，**絕對禁止**回去修改原腳本，否則會引發 Checksum Mismatch 錯誤導致服務無法啟動。必須開一支全新的腳本 (例如 V4) 來執行 UPDATE 修復。
