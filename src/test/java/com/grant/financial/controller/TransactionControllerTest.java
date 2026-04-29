@@ -32,6 +32,8 @@ public class TransactionControllerTest {
 
   @MockitoBean private TransactionService transactionService;
 
+  @MockitoBean private com.grant.financial.service.ExcelProcessingService excelProcessingService;
+
   @Test
   @WithMockUser
   void updateTransaction_ValidRequest_ReturnsOk() throws Exception {
@@ -110,5 +112,198 @@ public class TransactionControllerTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(request)))
         .andExpect(status().isUnauthorized());
+  }
+
+  @Test
+  @WithMockUser
+  void getBalance_ReturnsOk() throws Exception {
+    when(transactionService.getBalance("ACC-123")).thenReturn(new BigDecimal("1000.00"));
+
+    mockMvc
+        .perform(
+            org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(
+                "/api/v1/accounts/ACC-123/balance"))
+        .andExpect(status().isOk())
+        .andExpect(
+            org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                .string("1000.00"));
+  }
+
+  @Test
+  @WithMockUser
+  void deposit_ReturnsOk() throws Exception {
+    com.grant.financial.dto.DepositRequest request =
+        new com.grant.financial.dto.DepositRequest(new BigDecimal("500.00"), "USD", "Deposit");
+    AccountRecord record = new AccountRecord();
+    record.setUid(UUID.randomUUID());
+    record.setAccountNo("ACC-123");
+    record.setAmount(new BigDecimal("500.00"));
+    record.setCurrency("USD");
+    record.setDescription("Deposit");
+    record.setStatus(0);
+
+    when(transactionService.deposit("ACC-123", new BigDecimal("500.00"), "USD", "Deposit"))
+        .thenReturn(record);
+
+    mockMvc
+        .perform(
+            org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post(
+                    "/api/v1/transactions/ACC-123/deposit")
+                .with(csrf())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.amount").value(500.00));
+  }
+
+  @Test
+  @WithMockUser
+  void withdraw_ReturnsOk() throws Exception {
+    com.grant.financial.dto.WithdrawRequest request =
+        new com.grant.financial.dto.WithdrawRequest(new BigDecimal("200.00"), "USD", "Withdrawal");
+    AccountRecord record = new AccountRecord();
+    record.setUid(UUID.randomUUID());
+    record.setAccountNo("ACC-123");
+    record.setAmount(new BigDecimal("-200.00"));
+    record.setCurrency("USD");
+    record.setDescription("Withdrawal");
+    record.setStatus(0);
+
+    when(transactionService.withdraw("ACC-123", new BigDecimal("200.00"), "USD", "Withdrawal"))
+        .thenReturn(record);
+
+    mockMvc
+        .perform(
+            org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post(
+                    "/api/v1/transactions/ACC-123/withdraw")
+                .with(csrf())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.amount").value(-200.00));
+  }
+
+  @Test
+  @WithMockUser
+  void transfer_ReturnsOk() throws Exception {
+    com.grant.financial.dto.TransferRequest request =
+        new com.grant.financial.dto.TransferRequest(
+            "ACC-456", new BigDecimal("300.00"), "USD", "Transfer");
+
+    when(transactionService.transfer("ACC-123", "ACC-456", new BigDecimal("300.00"), "USD"))
+        .thenReturn("TX-123");
+
+    mockMvc
+        .perform(
+            org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post(
+                    "/api/v1/transactions/ACC-123/transfer")
+                .with(csrf())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)))
+        .andExpect(status().isOk())
+        .andExpect(
+            org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                .string("TX-123"));
+  }
+
+  @Test
+  @WithMockUser
+  void reverseTransaction_ReturnsNoContent() throws Exception {
+    mockMvc
+        .perform(
+            org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete(
+                    "/api/v1/transactions/tx/TX-123")
+                .with(csrf()))
+        .andExpect(status().isNoContent());
+  }
+
+  @Test
+  @WithMockUser
+  void importExcel_ReturnsOk() throws Exception {
+    org.springframework.mock.web.MockMultipartFile file =
+        new org.springframework.mock.web.MockMultipartFile(
+            "file",
+            "test.xlsx",
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "data".getBytes());
+    when(excelProcessingService.parseExcel(any(), any()))
+        .thenReturn(java.util.Collections.emptyList());
+
+    mockMvc
+        .perform(
+            org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart(
+                    "/api/v1/transactions/import")
+                .file(file)
+                .with(csrf()))
+        .andExpect(status().isOk());
+  }
+
+  @Test
+  @WithMockUser
+  void commitBatch_ReturnsOk() throws Exception {
+    com.grant.financial.dto.BatchCommitRequest request =
+        new com.grant.financial.dto.BatchCommitRequest("BATCH-123");
+    when(transactionService.commitBatch("BATCH-123")).thenReturn(5);
+
+    mockMvc
+        .perform(
+            org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post(
+                    "/api/v1/transactions/import/BATCH-123/commit")
+                .with(csrf())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)))
+        .andExpect(status().isOk())
+        .andExpect(
+            org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                .string("Committed 5 records."));
+  }
+
+  @Test
+  @WithMockUser
+  void commitBatch_Mismatch_ReturnsBadRequest() throws Exception {
+    com.grant.financial.dto.BatchCommitRequest request =
+        new com.grant.financial.dto.BatchCommitRequest("BATCH-456");
+
+    mockMvc
+        .perform(
+            org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post(
+                    "/api/v1/transactions/import/BATCH-123/commit")
+                .with(csrf())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)))
+        .andExpect(status().isBadRequest());
+  }
+
+  @Test
+  @WithMockUser
+  void rollbackBatch_ReturnsNoContent() throws Exception {
+    mockMvc
+        .perform(
+            org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete(
+                    "/api/v1/transactions/import/BATCH-123")
+                .with(csrf()))
+        .andExpect(status().isNoContent());
+  }
+
+  @Test
+  @WithMockUser
+  void exportExcel_ReturnsOk() throws Exception {
+    org.springframework.data.domain.Page<AccountRecord> page =
+        new org.springframework.data.domain.PageImpl<>(java.util.Collections.emptyList());
+    when(transactionService.getTransactionsByAccount(eq("ACC-123"), any())).thenReturn(page);
+    when(excelProcessingService.exportExcel(any())).thenReturn("excel-data".getBytes());
+
+    mockMvc
+        .perform(
+            org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(
+                    "/api/v1/transactions/export")
+                .param("accountNo", "ACC-123"))
+        .andExpect(status().isOk())
+        .andExpect(
+            org.springframework.test.web.servlet.result.MockMvcResultMatchers.header()
+                .string("Content-Disposition", "attachment; filename=export.xlsx"))
+        .andExpect(
+            org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                .bytes("excel-data".getBytes()));
   }
 }
