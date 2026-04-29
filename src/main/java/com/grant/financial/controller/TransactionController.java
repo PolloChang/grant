@@ -71,6 +71,13 @@ public class TransactionController {
     return ResponseEntity.ok(txId);
   }
 
+  @PostMapping("/transactions/details")
+  public ResponseEntity<TransactionResponse> getTransaction(
+      @RequestBody java.util.Map<String, UUID> request) {
+    UUID uid = request.get("uid");
+    return ResponseEntity.ok(mapToResponse(transactionService.getTransaction(uid)));
+  }
+
   @PutMapping("/transactions/{uid}")
   public ResponseEntity<TransactionResponse> updateTransaction(
       @PathVariable UUID uid, @Valid @RequestBody AtomicUpdateRequest request) {
@@ -86,15 +93,13 @@ public class TransactionController {
 
   @PostMapping("/transactions/import")
   public ResponseEntity<com.grant.financial.dto.BatchImportResponse> importExcel(
+      java.security.Principal principal,
       @org.springframework.web.bind.annotation.RequestParam("file")
           org.springframework.web.multipart.MultipartFile file) {
     try {
       String batchId = "BATCH-" + UUID.randomUUID().toString();
-      // Assume ExcelProcessingService is injected or we autowire it.
-      // Wait, ExcelProcessingService is not injected yet in this controller.
-      // Let's add it via constructor injection.
       List<AccountRecord> records =
-          excelProcessingService.parseExcel(file.getInputStream(), batchId);
+          excelProcessingService.parseExcel(file.getInputStream(), batchId, principal.getName());
       transactionService.stageImport(records);
       return ResponseEntity.ok(
           new com.grant.financial.dto.BatchImportResponse(
@@ -151,6 +156,12 @@ public class TransactionController {
         record.getCurrency(),
         record.getDescription(),
         record.getStatus(),
-        record.getCreatedDate());
+        record.getCreatedDate(),
+        record.getCreatedBy(),
+        record.getLastModifiedDate(),
+        record.getLastModifiedBy(),
+        record.getTransactionDate(),
+        record.getBatchId(),
+        record.getVersion());
   }
 }

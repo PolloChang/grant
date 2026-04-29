@@ -35,6 +35,13 @@ public class TransactionService {
     return accountRecordRepository.findByAccountNo(accountNo, pageable);
   }
 
+  @Transactional(readOnly = true)
+  public AccountRecord getTransaction(UUID uid) {
+    return accountRecordRepository
+        .findByUid(uid)
+        .orElseThrow(() -> new IllegalArgumentException("Record not found for uid: " + uid));
+  }
+
   /** 存款 (新增正向紀錄) */
   @Transactional(rollbackFor = Exception.class)
   public AccountRecord deposit(
@@ -179,29 +186,50 @@ public class TransactionService {
     }
 
     List<AccountRecord> relatedRecords = accountRecordRepository.findByTxId(oldRecord.getTxId());
-    if (relatedRecords.size() > 1) {
-      throw new IllegalArgumentException(
-          "Cannot update linked transaction (e.g. transfer) directly.");
+    if (relatedRecords.size() > 2) {
+      throw new IllegalArgumentException("Cannot update complex split transactions directly.");
     }
 
-    // 先沖銷原本的交易
+    // 先沖銷原本的交易 (這會同時沖銷所有相關聯的紀錄)
     reverseTransaction(oldRecord.getTxId());
 
+    String newTxId = (relatedRecords.size() > 1 ? "TRF-" : "TX-") + UUID.randomUUID().toString();
     BigDecimal newAmount = request.amount();
     if (oldRecord.getAmount().compareTo(BigDecimal.ZERO) < 0) {
       newAmount = newAmount.negate();
     }
 
+    // 建立新的主紀錄
     AccountRecord newRecord = new AccountRecord();
     newRecord.setAccountNo(oldRecord.getAccountNo());
     newRecord.setAmount(newAmount);
     newRecord.setCurrency(request.currency());
     newRecord.setDescription(request.description());
-    newRecord.setTxId("TX-" + UUID.randomUUID().toString());
+    newRecord.setTxId(newTxId);
     newRecord.setStatus(0);
+    AccountRecord saved = accountRecordRepository.save(newRecord);
 
-    log.info("Updated transaction uid {} with new txId {}", uid, newRecord.getTxId());
-    return accountRecordRepository.save(newRecord);
+    // 如果是轉帳，也要建立另一側的新紀錄
+    if (relatedRecords.size() == 2) {
+      AccountRecord otherOld =
+          relatedRecords.stream()
+              .filter(r -> !r.getUid().equals(uid))
+              .findFirst()
+              .orElseThrow();
+
+      AccountRecord otherNew = new AccountRecord();
+      otherNew.setAccountNo(otherOld.getAccountNo());
+      otherNew.setAmount(newAmount.negate()); // 另一側金額相反
+      otherNew.setCurrency(request.currency());
+      // 保持原始描述或根據規則更新
+      otherNew.setDescription(otherOld.getDescription());
+      otherNew.setTxId(newTxId);
+      otherNew.setStatus(0);
+      accountRecordRepository.save(otherNew);
+    }
+
+    log.info("Updated transaction group {} with new txId {}", oldRecord.getTxId(), newTxId);
+    return saved;
   }
 
   /** Phase 3: Staging Import */

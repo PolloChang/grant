@@ -61,3 +61,10 @@ allowed-tools: ["file_reader", "file_writer", "terminal_executor"]
 4. **Spring Security CSRF 與 SPA Frontend Fetch 整合**：
    - 當 Spring Security 啟用時，預設會開啟 CSRF 防護，這會攔截所有未夾帶有效 CSRF Token 的 POST/PUT/DELETE 請求並回傳 403 Forbidden。
    - 在傳統 Thymeleaf `<form>` 中會自動注入 Token，但在 SPA 架構下使用 JavaScript `fetch` 發送 API 請求時，**必須手動**從 `<head>` 的 `<meta>` 標籤讀取 `_csrf` Token 與 `_csrf_header` 名稱，並將其加入到 `fetch` 的 `headers` 中，否則所有寫入操作都會失敗。
+ 5. **登入後頁面禁止使用 GET 傳輸敏感資料**：
+    - 為了資訊安全考量（避免敏感資訊如 UID 出現在瀏覽器歷史紀錄或 Server Access Log 中），在使用者登入後的系統頁面中，**禁止使用 GET 方式獲取或傳輸具備識別性的業務資料**。
+    - 即便是「讀取」單筆明細的操作，也應改用 **POST** 配合 Request Body 傳輸，並確保夾帶 CSRF Token。
+ 6. **業務資料透明化原則 (Business Data Transparency)**：
+    - 系統應確保使用者對帳務資料具備完全的知情權。
+    - 在編輯或查看明細時，必須揭露完整的審計資訊，包含但不限於：`txId`、`status`、`batchId`、審計欄位（`createdBy`, `createdDate`, `lastModifiedBy`, `lastModifiedDate`）以及業務日期（`transactionDate`）。
+    - 所有的 API 回應 DTO (如 `TransactionResponse`) 應包含這些元數據，以便前端能即時呈現給使用者進行校對。
