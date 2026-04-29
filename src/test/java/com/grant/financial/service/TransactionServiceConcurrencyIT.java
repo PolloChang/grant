@@ -2,7 +2,7 @@ package com.grant.financial.service;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import com.grant.financial.domain.entity.AccountRecord;
+import com.grant.financial.exception.InsufficientFundsException;
 import com.grant.financial.repository.AccountRecordRepository;
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -18,40 +18,35 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.orm.ObjectOptimisticLockingFailureException;
 
 /**
  * Concurrency Integration Test for TransactionService.
  *
- * Tests the Optimistic Locking mechanism during high-concurrency
- * withdraw scenarios from the same account.
+ * <p>Tests the Optimistic Locking mechanism during high-concurrency withdraw scenarios from the
+ * same account.
  */
 @SpringBootTest
 public class TransactionServiceConcurrencyIT {
 
-  @Autowired
-  private TransactionService transactionService;
+  @Autowired private TransactionService transactionService;
 
-  @Autowired
-  private AccountRecordRepository accountRecordRepository;
+  @Autowired private AccountRecordRepository accountRecordRepository;
 
   private final String accountNo = "CONCURRENCY_TEST_ACC";
 
   @BeforeEach
   void setUp() {
-    // Clean up any old records for this account
-    List<AccountRecord> records = accountRecordRepository.findByAccountNoAndStatus(accountNo, 0);
-    accountRecordRepository.deleteAll(records);
+    // 清除該帳號的所有狀態紀錄（包含 status=1 的沖銷紀錄）
+    accountRecordRepository.deleteAll(accountRecordRepository.findByAccountNo(accountNo));
 
-    // Deposit an initial amount of 1000
+    // 存入初始金額 1000
     transactionService.deposit(accountNo, new BigDecimal("1000.00"), "USD", "Initial Deposit");
   }
 
   @AfterEach
   void tearDown() {
-    // Clean up
-    List<AccountRecord> records = accountRecordRepository.findByAccountNoAndStatus(accountNo, 0);
-    accountRecordRepository.deleteAll(records);
+    // 清除該帳號的所有狀態紀錄（包含 status=1 的沖銷紀錄）
+    accountRecordRepository.deleteAll(accountRecordRepository.findByAccountNo(accountNo));
   }
 
   @Test
@@ -63,13 +58,15 @@ public class TransactionServiceConcurrencyIT {
     List<Callable<Void>> tasks = new ArrayList<>();
 
     for (int i = 0; i < numberOfThreads; i++) {
-      tasks.add(() -> {
-        // Wait until latch is released for concurrent start
-        latch.await();
-        // Each thread tries to withdraw 100
-        transactionService.withdraw(accountNo, new BigDecimal("100.00"), "USD", "Concurrent Withdraw");
-        return null;
-      });
+      tasks.add(
+          () -> {
+            // Wait until latch is released for concurrent start
+            latch.await();
+            // Each thread tries to withdraw 100
+            transactionService.withdraw(
+                accountNo, new BigDecimal("100.00"), "USD", "Concurrent Withdraw");
+            return null;
+          });
     }
 
     // Start all tasks
@@ -91,11 +88,10 @@ public class TransactionServiceConcurrencyIT {
         successCount++;
       } catch (ExecutionException e) {
         Throwable cause = e.getCause();
-        if (cause instanceof ObjectOptimisticLockingFailureException) {
-          optimisticLockingFailures++;
+        if (cause instanceof InsufficientFundsException) {
+          otherExceptions++; // InsufficientFundsException: 餘額不足，正確攔截
         } else {
-          otherExceptions++;
-          // We expect some InsufficientFundsException if balance is accurately protected
+          optimisticLockingFailures++; // 其他非預期例外
         }
       }
     }
@@ -110,12 +106,12 @@ public class TransactionServiceConcurrencyIT {
     System.out.println("Other Exceptions: " + otherExceptions);
     System.out.println("Final Balance: " + finalBalance);
 
-    // The core issue: since they all read balance at the same time and just insert a row,
-    // they don't lock anything. So 50 threads might all read 1000, verify 1000 >= 100, and insert a -100 record.
-    // Result: final balance is -4000.
-    // The test should assert that ObjectOptimisticLockingFailureException is thrown, or balance doesn't go below 0.
-
+    // Pessimistic Lock 修復後：預期平衡不會為負値。
+    // 超額的提款會被 InsufficientFundsException 正確欄截。
     assertTrue(finalBalance.compareTo(BigDecimal.ZERO) >= 0, "Balance should never go negative!");
-    assertTrue(optimisticLockingFailures > 0, "Expected optimistic locking failures due to concurrent writes!");
+    // 待得鎖的線程會被封鎖，成功提款筆數不會超過 10 筆 (1000/100)
+    assertTrue(
+        successCount <= 10,
+        "With pessimistic locking, at most 10 withdrawals should succeed (1000/100)!");
   }
 }

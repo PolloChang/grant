@@ -13,8 +13,11 @@ allowed-tools: ["file_reader", "file_writer", "terminal_executor"]
 ## 核心架構與設計邊界 (Phase 1 規範)
 - **領域模型設計**：所有的業務 Entity 必須繼承 `BaseEntity`，以符合專案的 GORM 規範 (`id`, `version`) 與原子性追蹤 (`uid`, `txId`)。
 - **終極審計防護**：充分利用底層已配置好的 JPA Auditing (自動記錄 `createdBy`) 與 Hibernate Envers (`@Audited` 歷史軌跡追蹤)。
-- **後端與併發**：使用 Java 21 Virtual Threads 處理高併發邏輯與大檔案解析 (Apache POI)。
+- **後端與並發**：使用 Java 21 Virtual Threads 處理高並發邏輯與大檔案解析 (Apache POI)。
 - **資料庫與遷移**：嚴禁手動改表，必須撰寫 Flyway 版本化遷移腳本。
+- **Ledger Pattern 並發安全性**：本專案使用帳本模式（每筆交易都是 INSERT），`@Version` 的 Optimistic Locking 無法防範並發寫入的 Race Condition。
+  - `withdraw()` 與 `transfer()` 必須在計算餘額前，先呼叫 `lockActiveRecordsByAccountNo()` 取得 **Pessimistic Write Lock**（`SELECT ... FOR UPDATE`）。
+  - 鎖定與計算必須在同一個 `@Transactional` 交易內，否則鎖定立刻釋放。
 
 ## 雙 AI 並行開發策略 (Parallel Workflow)
 你正與測試工程師 (Google Jules / SDET) 同步平行開發。為了避免合併衝突，**必須絕對遵守互不侵犯條約**：
@@ -32,6 +35,7 @@ allowed-tools: ["file_reader", "file_writer", "terminal_executor"]
    - 每次實作完成一個模組或類別後，**必須**回去更新 `docs/PLAN.md` 將對應的項目打勾 `[x]`。
 3. **自我審查** ：
    - 確保程式碼沒有編譯錯誤，且符合資料庫交易與原子性的設計原則。
+   - **並發安全檢查**：此方法是否涉及「讀取 → 比對 → 寫入」的操作？若是，必須先呼叫 `lockActiveRecordsByAccountNo()` 取得行鎖再操作。
 
 ## 結束條件
 

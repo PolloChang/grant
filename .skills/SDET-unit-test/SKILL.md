@@ -155,3 +155,64 @@ dependencies {
     testAnnotationProcessor 'org.projectlombok:lombok'
 }
 ```
+
+---
+
+### 陷阱 4：Ledger 模式下 Optimistic Locking 無法防範並發 Race Condition
+
+**症狀**：`testConcurrentWithdrawals()` 中 50 個執行緒同時對同一帳號提款，最終餘額為負數（例如 -500），且 `ObjectOptimisticLockingFailureException` 的數量為 0。
+
+**根本原因**：本專案採用「帳本模式 (Ledger Pattern)」——每一筆交易都是一筆新的 `INSERT`，而非 `UPDATE` 同一列。`@Version` 的 Optimistic Locking 只能在「更新同一個資料列」時偵測版本衝突；對「讀取後插入」的競態條件（Read-then-Insert Race）完全無效。
+
+50 個執行緒同時呼叫 `calculateBalance()` 都讀到 1000，全部通過 `>= 100` 的比對，各自 INSERT 一筆 -100 的紀錄。
+
+**正確做法**：在計算餘額前，先對該帳號的所有 active 資料列取得 **Pessimistic Write Lock**（`SELECT ... FOR UPDATE`），讓後續的讀取與插入成為原子性操作。
+
+```java
+// ✅ Repository — 新增 Native SQL FOR UPDATE 方法
+@Query(
+    value = "SELECT * FROM account_record WHERE account_no = :accountNo AND status = 0 FOR UPDATE",
+    nativeQuery = true)
+List<AccountRecord> lockActiveRecordsByAccountNo(@Param("accountNo") String accountNo);
+
+// ✅ Service — withdraw() 先鎖再算
+@Transactional(rollbackFor = Exception.class)
+public AccountRecord withdraw(String accountNo, BigDecimal amount, ...) {
+    // 先取得行鎖（SELECT ... FOR UPDATE），再計算餘額，確保讀取至插入的原子性
+    accountRecordRepository.lockActiveRecordsByAccountNo(accountNo);
+    BigDecimal currentBalance = accountRecordRepository.calculateBalance(accountNo);
+    if (currentBalance.compareTo(amount) < 0) {
+        throw new InsufficientFundsException(...);
+    }
+    // ... INSERT 紀錄
+}
+```
+
+**為什麼 JPQL `@Lock(PESSIMISTIC_WRITE)` 不能直接用在 SUM 查詢**：PostgreSQL 不允許在聚合查詢（SUM、COUNT）上使用 `FOR UPDATE`。因此需要兩步驟：先用 Native SQL 鎖列，再用 JPQL 計算聚合。兩個呼叫必須在同一個 `@Transactional` 交易內才能持續鎖定。
+
+**測試 Assertion 的更新**：修復後，超額提款應由 `InsufficientFundsException` 正確攔截，而非 `ObjectOptimisticLockingFailureException`。Assertion 應改為驗證「成功筆數 ≤ (初始餘額 / 每次提款額)」。
+
+```java
+// ✅ 修復後正確的 Assertion
+truth(finalBalance.compareTo(BigDecimal.ZERO) >= 0, "Balance should never go negative!");
+truth(successCount <= 10, "At most 10 withdrawals should succeed (1000/100)!");
+```
+
+---
+
+### 陷阱 5：Gradle 沒有 `integrationTest` Task — 要用 `test` 執行所有測試
+
+**症狀**：執行 `./gradlew integrationTest` 時報錯：`Task 'integrationTest' not found in root project`。
+
+**根本原因**：本專案的 `build.gradle` 並未定義獨立的 `integrationTest` sourceSet 或 task。`@SpringBootTest` 標記的整合測試與一般單元測試都放在同一個 `src/test/` 目錄下，統一由 `test` task 執行。
+
+**正確做法**：執行所有測試（含整合測試）時，使用標準 `test` task：
+```bash
+./gradlew test
+```
+若只要執行特定類別：
+```bash
+./gradlew test --tests "com.grant.financial.service.TransactionServiceConcurrencyIT"
+```
+
+**若未來需要分離**：可在 `build.gradle` 定義獨立的 `integrationTest` sourceSet，但須先與 PM 確認再修改 `build.gradle`（修改 build 設定需先詢問 PM）。

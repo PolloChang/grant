@@ -53,7 +53,9 @@ public class TransactionService {
       throw new IllegalArgumentException("Withdraw amount must be positive");
     }
 
-    BigDecimal currentBalance = getBalance(accountNo);
+    // 先取得行鎖（SELECT ... FOR UPDATE），再計算餘額，確保讀取至插入的原子性
+    accountRecordRepository.lockActiveRecordsByAccountNo(accountNo);
+    BigDecimal currentBalance = accountRecordRepository.calculateBalance(accountNo);
     if (currentBalance.compareTo(amount) < 0) {
       throw new InsufficientFundsException(
           "Account " + accountNo + " has insufficient funds for withdrawal");
@@ -78,7 +80,9 @@ public class TransactionService {
       throw new IllegalArgumentException("Transfer amount must be positive");
     }
 
-    BigDecimal currentBalance = getBalance(fromAccount);
+    // 先取得行鎖（SELECT ... FOR UPDATE），再計算餘額，確保讀取至插入的原子性
+    accountRecordRepository.lockActiveRecordsByAccountNo(fromAccount);
+    BigDecimal currentBalance = accountRecordRepository.calculateBalance(fromAccount);
     if (currentBalance.compareTo(amount) < 0) {
       throw new InsufficientFundsException(
           "Account " + fromAccount + " has insufficient funds for transfer");

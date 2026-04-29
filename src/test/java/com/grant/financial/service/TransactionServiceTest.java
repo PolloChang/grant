@@ -10,7 +10,6 @@ import com.grant.financial.exception.TransactionReversalException;
 import com.grant.financial.repository.AccountRecordRepository;
 import java.math.BigDecimal;
 import java.util.Collections;
-import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -21,11 +20,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 public class TransactionServiceTest {
 
-  @Mock
-  private AccountRecordRepository accountRecordRepository;
+  @Mock private AccountRecordRepository accountRecordRepository;
 
-  @InjectMocks
-  private TransactionService transactionService;
+  @InjectMocks private TransactionService transactionService;
 
   @BeforeEach
   void setUp() {
@@ -51,7 +48,8 @@ public class TransactionServiceTest {
     String currency = "USD";
     String description = "Deposit";
 
-    when(accountRecordRepository.save(any(AccountRecord.class))).thenAnswer(invocation -> invocation.getArgument(0));
+    when(accountRecordRepository.save(any(AccountRecord.class)))
+        .thenAnswer(invocation -> invocation.getArgument(0));
 
     AccountRecord record = transactionService.deposit(accountNo, amount, currency, description);
 
@@ -72,7 +70,9 @@ public class TransactionServiceTest {
     String accountNo = "ACC123";
     BigDecimal amount = new BigDecimal("-100.00");
 
-    assertThrows(IllegalArgumentException.class, () -> transactionService.deposit(accountNo, amount, "USD", "Deposit"));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> transactionService.deposit(accountNo, amount, "USD", "Deposit"));
 
     verify(accountRecordRepository, never()).save(any(AccountRecord.class));
   }
@@ -85,7 +85,8 @@ public class TransactionServiceTest {
     String description = "Withdraw";
 
     when(accountRecordRepository.calculateBalance(accountNo)).thenReturn(new BigDecimal("1000.00"));
-    when(accountRecordRepository.save(any(AccountRecord.class))).thenAnswer(invocation -> invocation.getArgument(0));
+    when(accountRecordRepository.save(any(AccountRecord.class)))
+        .thenAnswer(invocation -> invocation.getArgument(0));
 
     AccountRecord record = transactionService.withdraw(accountNo, amount, currency, description);
 
@@ -108,7 +109,9 @@ public class TransactionServiceTest {
 
     when(accountRecordRepository.calculateBalance(accountNo)).thenReturn(new BigDecimal("1000.00"));
 
-    assertThrows(InsufficientFundsException.class, () -> transactionService.withdraw(accountNo, amount, "USD", "Withdraw"));
+    assertThrows(
+        InsufficientFundsException.class,
+        () -> transactionService.withdraw(accountNo, amount, "USD", "Withdraw"));
 
     verify(accountRecordRepository, times(1)).calculateBalance(accountNo);
     verify(accountRecordRepository, never()).save(any(AccountRecord.class));
@@ -121,8 +124,10 @@ public class TransactionServiceTest {
     BigDecimal amount = new BigDecimal("300.00");
     String currency = "USD";
 
-    when(accountRecordRepository.calculateBalance(fromAccount)).thenReturn(new BigDecimal("1000.00"));
-    when(accountRecordRepository.save(any(AccountRecord.class))).thenAnswer(invocation -> invocation.getArgument(0));
+    when(accountRecordRepository.calculateBalance(fromAccount))
+        .thenReturn(new BigDecimal("1000.00"));
+    when(accountRecordRepository.save(any(AccountRecord.class)))
+        .thenAnswer(invocation -> invocation.getArgument(0));
 
     String txId = transactionService.transfer(fromAccount, toAccount, amount, currency);
 
@@ -130,7 +135,8 @@ public class TransactionServiceTest {
     assertTrue(txId.startsWith("TRF-"));
 
     verify(accountRecordRepository, times(1)).calculateBalance(fromAccount);
-    verify(accountRecordRepository, times(2)).save(any(AccountRecord.class)); // 1 withdraw, 1 deposit
+    verify(accountRecordRepository, times(2))
+        .save(any(AccountRecord.class)); // 1 withdraw, 1 deposit
   }
 
   @Test
@@ -139,9 +145,12 @@ public class TransactionServiceTest {
     String toAccount = "ACC456";
     BigDecimal amount = new BigDecimal("1500.00");
 
-    when(accountRecordRepository.calculateBalance(fromAccount)).thenReturn(new BigDecimal("1000.00"));
+    when(accountRecordRepository.calculateBalance(fromAccount))
+        .thenReturn(new BigDecimal("1000.00"));
 
-    assertThrows(InsufficientFundsException.class, () -> transactionService.transfer(fromAccount, toAccount, amount, "USD"));
+    assertThrows(
+        InsufficientFundsException.class,
+        () -> transactionService.transfer(fromAccount, toAccount, amount, "USD"));
 
     verify(accountRecordRepository, times(1)).calculateBalance(fromAccount);
     verify(accountRecordRepository, never()).save(any(AccountRecord.class));
@@ -158,12 +167,14 @@ public class TransactionServiceTest {
     oldRecord.setStatus(0); // Active
 
     when(accountRecordRepository.findByTxId(txId)).thenReturn(Collections.singletonList(oldRecord));
-    when(accountRecordRepository.save(any(AccountRecord.class))).thenAnswer(invocation -> invocation.getArgument(0));
+    when(accountRecordRepository.save(any(AccountRecord.class)))
+        .thenAnswer(invocation -> invocation.getArgument(0));
 
     transactionService.reverseTransaction(txId);
 
     assertEquals(1, oldRecord.getStatus()); // Marked as reversed
-    verify(accountRecordRepository, times(2)).save(any(AccountRecord.class)); // Update old, save new reversal record
+    verify(accountRecordRepository, times(2))
+        .save(any(AccountRecord.class)); // Update old, save new reversal record
   }
 
   @Test
@@ -171,7 +182,8 @@ public class TransactionServiceTest {
     String txId = "TX-999";
     when(accountRecordRepository.findByTxId(txId)).thenReturn(Collections.emptyList());
 
-    assertThrows(TransactionReversalException.class, () -> transactionService.reverseTransaction(txId));
+    assertThrows(
+        TransactionReversalException.class, () -> transactionService.reverseTransaction(txId));
 
     verify(accountRecordRepository, never()).save(any(AccountRecord.class));
   }
@@ -184,7 +196,8 @@ public class TransactionServiceTest {
 
     when(accountRecordRepository.findByTxId(txId)).thenReturn(Collections.singletonList(oldRecord));
 
-    assertThrows(TransactionReversalException.class, () -> transactionService.reverseTransaction(txId));
+    assertThrows(
+        TransactionReversalException.class, () -> transactionService.reverseTransaction(txId));
 
     verify(accountRecordRepository, never()).save(any(AccountRecord.class));
   }

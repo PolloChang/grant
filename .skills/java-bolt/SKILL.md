@@ -115,12 +115,14 @@ allowed-tools: ["file_reader", "file_writer", "terminal_executor"]
 # 1. 格式修正
 ./gradlew spotlessApply
 
-# 2. 編譯 + 靜態分析 + 測試
+# 2. 編譯 + 靜態分析 + 測試（含整合測試，本專案無獨立 integrationTest task）
 ./gradlew check
-
-# 3. 若有整合測試
-./gradlew integrationTest
 ```
+
+> ⚠️ **注意**：本專案的 `build.gradle` 未定義 `integrationTest` task。`@SpringBootTest` 整合測試與單元測試統一放在 `src/test/`，由 `./gradlew test`（或 `check`）執行。若需單獨跑整合測試類別，使用：
+> ```bash
+> ./gradlew test --tests "com.grant.financial.service.*IT"
+> ```
 
 確認：
 - [ ] 編譯無錯誤
