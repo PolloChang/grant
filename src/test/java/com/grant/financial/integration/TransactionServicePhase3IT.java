@@ -87,7 +87,7 @@ public class TransactionServicePhase3IT {
 
   @Test
   @Transactional
-  void should_LogWarning_OnUnbalancedTransfers() {
+  void should_ThrowException_OnUnbalancedTransfers() {
     // Arrange
     String batchId = "BATCH-UNBALANCED-" + UUID.randomUUID();
     AccountRecord r1 = new AccountRecord();
@@ -101,9 +101,8 @@ public class TransactionServicePhase3IT {
     
     transactionService.stageImport(List.of(r1));
     
-    // Act & Assert (Should not throw exception, just log warning)
-    int count = transactionService.commitBatch(batchId);
-    assertEquals(1, count);
+    // Act & Assert (Should throw exception to enforce atomicity)
+    assertThrows(IllegalStateException.class, () -> transactionService.commitBatch(batchId));
   }
 
   @Test

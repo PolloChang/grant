@@ -230,10 +230,8 @@ public class TransactionService {
             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
     if (totalTransferBalance.compareTo(BigDecimal.ZERO) != 0) {
-      // Warning or error depending on strictness
-      log.warn("Transfers in batch {} do not sum to 0. Diff: {}", batchId, totalTransferBalance);
-      // For strict atomicity on transfers we could throw exception:
-      // throw new IllegalStateException("Linked transfers must sum to 0 within the batch");
+      log.error("Transfers in batch {} do not sum to 0. Diff: {}", batchId, totalTransferBalance);
+      throw new IllegalStateException("Linked transfers must sum to 0 within the batch");
     }
 
     int count = 0;

@@ -2,10 +2,10 @@
 
 This plan outlines the testing strategy for the newly implemented Phase 3 features, focusing on Excel parsing accuracy and the atomicity of batch commitments in the financial management system.
 
-## User Review Required
+## Resolution on Atomicity Strictness
 
-> [!IMPORTANT]
-> The current `commitBatch` implementation only logs a warning when transfers within a batch are unbalanced. In this testing phase, I will verify this behavior, but we might want to consider if this should be a hard error in the future for stricter ACID compliance.
+> [!NOTE]
+> **Resolution**: The `commitBatch` implementation has been updated to throw an `IllegalStateException` when transfers within a batch are unbalanced. This guarantees stricter ACID compliance and enforces atomicity, preventing unbalanced ledgers from reaching the production state. The corresponding integration test (`should_ThrowException_OnUnbalancedTransfers`) has been updated to verify this hard error.
 
 ## Proposed Changes
 
