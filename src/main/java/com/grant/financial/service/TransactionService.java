@@ -203,4 +203,54 @@ public class TransactionService {
     log.info("Updated transaction uid {} with new txId {}", uid, newRecord.getTxId());
     return accountRecordRepository.save(newRecord);
   }
+
+  /** Phase 3: Staging Import */
+  @Transactional(rollbackFor = Exception.class)
+  public String stageImport(List<AccountRecord> records) {
+    if (records == null || records.isEmpty()) return null;
+    String batchId = records.get(0).getBatchId();
+    accountRecordRepository.saveAll(records);
+    log.info("Staged {} records for batch {}", records.size(), batchId);
+    return batchId;
+  }
+
+  /** Phase 3: Atomic Commit */
+  @Transactional(rollbackFor = Exception.class)
+  public int commitBatch(String batchId) {
+    List<AccountRecord> stagingRecords = accountRecordRepository.findByBatchIdAndStatus(batchId, 2);
+    if (stagingRecords.isEmpty()) {
+      throw new IllegalArgumentException("No staging records found for batch: " + batchId);
+    }
+
+    // Verify balance of transfers if needed here
+    BigDecimal totalTransferBalance =
+        stagingRecords.stream()
+            .filter(r -> r.getDescription() != null && r.getDescription().contains("轉"))
+            .map(AccountRecord::getAmount)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+    if (totalTransferBalance.compareTo(BigDecimal.ZERO) != 0) {
+      // Warning or error depending on strictness
+      log.warn("Transfers in batch {} do not sum to 0. Diff: {}", batchId, totalTransferBalance);
+      // For strict atomicity on transfers we could throw exception:
+      // throw new IllegalStateException("Linked transfers must sum to 0 within the batch");
+    }
+
+    int count = 0;
+    for (AccountRecord record : stagingRecords) {
+      record.setStatus(0); // Mark Active
+      count++;
+    }
+    accountRecordRepository.saveAll(stagingRecords);
+    log.info("Committed batch {}: {} records activated", batchId, count);
+    return count;
+  }
+
+  /** Phase 3: Rollback Batch */
+  @Transactional(rollbackFor = Exception.class)
+  public void rollbackBatch(String batchId) {
+    List<AccountRecord> stagingRecords = accountRecordRepository.findByBatchIdAndStatus(batchId, 2);
+    accountRecordRepository.deleteAll(stagingRecords);
+    log.info("Rolled back batch {}: deleted {} staging records", batchId, stagingRecords.size());
+  }
 }

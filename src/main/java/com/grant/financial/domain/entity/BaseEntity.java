@@ -40,6 +40,12 @@ public abstract class BaseEntity {
   @Column(nullable = false)
   private Integer status = 0; // 0: Active, 1: Reversed, 2: Staging
 
+  @Column(name = "batch_id", length = 100)
+  private String batchId;
+
+  @Column(name = "transaction_date")
+  private LocalDateTime transactionDate;
+
   @CreatedBy
   @Column(name = "created_by", updatable = false, length = 100)
   private String createdBy;

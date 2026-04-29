@@ -13,7 +13,6 @@ import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.Optional;
 import java.util.UUID;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -26,8 +25,6 @@ public class TransactionServiceTest {
   @Mock private AccountRecordRepository accountRecordRepository;
 
   @InjectMocks private TransactionService transactionService;
-
-
 
   @Test
   void testGetBalance_Success() {
@@ -216,7 +213,8 @@ public class TransactionServiceTest {
     oldRecord.setStatus(0);
     oldRecord.setVersion(1L);
 
-    AtomicUpdateRequest request = new AtomicUpdateRequest(new BigDecimal("150.00"), "USD", "Updated", 1L);
+    AtomicUpdateRequest request =
+        new AtomicUpdateRequest(new BigDecimal("150.00"), "USD", "Updated", 1L);
 
     when(accountRecordRepository.findByUid(uid)).thenReturn(java.util.Optional.of(oldRecord));
     when(accountRecordRepository.findByTxId(txId)).thenReturn(Collections.singletonList(oldRecord));
@@ -231,7 +229,11 @@ public class TransactionServiceTest {
     assertEquals(new BigDecimal("150.00"), result.getAmount());
     assertEquals("Updated", result.getDescription());
     assertEquals(1, oldRecord.getStatus()); // Reversed
-    verify(accountRecordRepository, atLeast(3)).save(any(AccountRecord.class)); // 1 for reverse old, 1 for new REV record, 1 for new updated record
+    verify(accountRecordRepository, atLeast(3))
+        .save(
+            any(
+                AccountRecord
+                    .class)); // 1 for reverse old, 1 for new REV record, 1 for new updated record
   }
 
   @Test
@@ -241,12 +243,15 @@ public class TransactionServiceTest {
     AccountRecord oldRecord = new AccountRecord();
     oldRecord.setVersion(2L); // Current version is 2
 
-    AtomicUpdateRequest request = new AtomicUpdateRequest(new BigDecimal("150.00"), "USD", "Updated", 1L); // Request has version 1
+    AtomicUpdateRequest request =
+        new AtomicUpdateRequest(
+            new BigDecimal("150.00"), "USD", "Updated", 1L); // Request has version 1
 
     when(accountRecordRepository.findByUid(uid)).thenReturn(java.util.Optional.of(oldRecord));
 
     // Act & Assert
-    assertThrows(org.springframework.orm.ObjectOptimisticLockingFailureException.class, 
+    assertThrows(
+        org.springframework.orm.ObjectOptimisticLockingFailureException.class,
         () -> transactionService.updateTransaction(uid, request));
   }
 
@@ -261,15 +266,19 @@ public class TransactionServiceTest {
     oldRecord.setStatus(0);
     oldRecord.setVersion(1L);
 
-    AtomicUpdateRequest request = new AtomicUpdateRequest(new BigDecimal("150.00"), "USD", "Updated", 1L);
+    AtomicUpdateRequest request =
+        new AtomicUpdateRequest(new BigDecimal("150.00"), "USD", "Updated", 1L);
 
     when(accountRecordRepository.findByUid(uid)).thenReturn(java.util.Optional.of(oldRecord));
     // Simulate multiple records for this txId (e.g. a transfer)
-    when(accountRecordRepository.findByTxId(txId)).thenReturn(java.util.Arrays.asList(oldRecord, new AccountRecord()));
+    when(accountRecordRepository.findByTxId(txId))
+        .thenReturn(java.util.Arrays.asList(oldRecord, new AccountRecord()));
 
     // Act & Assert
-    IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, 
-        () -> transactionService.updateTransaction(uid, request));
+    IllegalArgumentException exception =
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> transactionService.updateTransaction(uid, request));
     assertTrue(exception.getMessage().contains("linked transaction"));
   }
 
@@ -282,7 +291,8 @@ public class TransactionServiceTest {
     oldRecord.setStatus(1); // Already reversed
     oldRecord.setVersion(1L);
 
-    AtomicUpdateRequest request = new AtomicUpdateRequest(new BigDecimal("150.00"), "USD", "Updated", 1L);
+    AtomicUpdateRequest request =
+        new AtomicUpdateRequest(new BigDecimal("150.00"), "USD", "Updated", 1L);
 
     when(accountRecordRepository.findByUid(uid)).thenReturn(java.util.Optional.of(oldRecord));
 

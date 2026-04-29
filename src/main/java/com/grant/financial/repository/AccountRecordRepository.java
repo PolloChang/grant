@@ -25,6 +25,8 @@ public interface AccountRecordRepository
 
   List<AccountRecord> findByTxId(String txId);
 
+  List<AccountRecord> findByBatchIdAndStatus(String batchId, Integer status);
+
   @Query(
       "SELECT COALESCE(SUM(ar.amount), 0) FROM AccountRecord ar WHERE ar.accountNo = :accountNo AND ar.status = 0")
   BigDecimal calculateBalance(@Param("accountNo") String accountNo);

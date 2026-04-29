@@ -9,6 +9,7 @@ import com.grant.financial.dto.WithdrawRequest;
 import com.grant.financial.service.TransactionService;
 import jakarta.validation.Valid;
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -29,6 +30,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class TransactionController {
 
   private final TransactionService transactionService;
+  private final com.grant.financial.service.ExcelProcessingService excelProcessingService;
 
   @GetMapping("/accounts/{accountNo}/balance")
   public ResponseEntity<BigDecimal> getBalance(@PathVariable String accountNo) {
@@ -80,6 +82,64 @@ public class TransactionController {
   public ResponseEntity<Void> reverseTransaction(@PathVariable String txId) {
     transactionService.reverseTransaction(txId);
     return ResponseEntity.noContent().build();
+  }
+
+  @PostMapping("/transactions/import")
+  public ResponseEntity<com.grant.financial.dto.BatchImportResponse> importExcel(
+      @org.springframework.web.bind.annotation.RequestParam("file")
+          org.springframework.web.multipart.MultipartFile file) {
+    try {
+      String batchId = "BATCH-" + UUID.randomUUID().toString();
+      // Assume ExcelProcessingService is injected or we autowire it.
+      // Wait, ExcelProcessingService is not injected yet in this controller.
+      // Let's add it via constructor injection.
+      List<AccountRecord> records =
+          excelProcessingService.parseExcel(file.getInputStream(), batchId);
+      transactionService.stageImport(records);
+      return ResponseEntity.ok(
+          new com.grant.financial.dto.BatchImportResponse(
+              batchId, records.size(), java.util.Collections.emptyList()));
+    } catch (Exception e) {
+      throw new RuntimeException("Import failed", e);
+    }
+  }
+
+  @PostMapping("/transactions/import/{batchId}/commit")
+  public ResponseEntity<String> commitBatch(
+      @PathVariable String batchId,
+      @Valid @RequestBody com.grant.financial.dto.BatchCommitRequest request) {
+    if (!batchId.equals(request.getBatchId())) {
+      return ResponseEntity.badRequest().body("Batch ID mismatch");
+    }
+    int count = transactionService.commitBatch(batchId);
+    return ResponseEntity.ok("Committed " + count + " records.");
+  }
+
+  @DeleteMapping("/transactions/import/{batchId}")
+  public ResponseEntity<Void> rollbackBatch(@PathVariable String batchId) {
+    transactionService.rollbackBatch(batchId);
+    return ResponseEntity.noContent().build();
+  }
+
+  @GetMapping("/transactions/export")
+  public ResponseEntity<byte[]> exportExcel(
+      @org.springframework.web.bind.annotation.RequestParam(required = false) String accountNo) {
+    // Dummy export for now, or fetch records
+    List<AccountRecord> records =
+        accountNo != null
+            ? transactionService
+                .getTransactionsByAccount(accountNo, Pageable.unpaged())
+                .getContent()
+            : java.util.Collections.emptyList();
+    byte[] excelData = excelProcessingService.exportExcel(records);
+    org.springframework.http.HttpHeaders headers = new org.springframework.http.HttpHeaders();
+    headers.set(
+        org.springframework.http.HttpHeaders.CONTENT_DISPOSITION,
+        "attachment; filename=export.xlsx");
+    return ResponseEntity.ok()
+        .headers(headers)
+        .contentType(org.springframework.http.MediaType.APPLICATION_OCTET_STREAM)
+        .body(excelData);
   }
 
   private TransactionResponse mapToResponse(AccountRecord record) {
