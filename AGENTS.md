@@ -110,3 +110,17 @@
 | `.skills/dev-env-doctor/` | **通用 (Utility)** | 專案建置卡關時。快速診斷並修復 Java / Gradle 環境路徑設定問題。 |
 | `.skills/docs-scaffolder/` | **通用 (Utility)** | 需要建立或標準化專案說明文件 (如 README) 的框架時使用。 |
 | `.skills/java-bolt/` | **Gemini** (Bolt ⚡) | 效能優化專用。每次識別並實作一個可量測的後端效能改進（N+1、Index、Batch、Virtual Threads）。不碰測試檔案。 |
+
+---
+
+## 8. 📝 成果文件同步規範 (Artifact Synchronization Policy)
+
+為了確保專案進度與實作細節能被人類 PM 隨時掌握，所有 AI Agent (Gemini, Jules 等) 在執行任務時必須遵循以下文件同步規範：
+
+1. **自動同步機制**：
+   - 當 AI 產出或更新 `implementation_plan.md`, `task.md`, `walkthrough.md` 等系統 Artifacts 時，**必須主動將內容同步一份至 `docs/project/` 目錄**。
+   - 文件命名遵循編號順序（例如 `02-xxx-plan.md`, `04-xxx-report.md`）。
+2. **無需等待提醒**：
+   - AI Agent 應在「計畫核定前」、「執行中」與「執行完畢後」自動執行同步操作，不應等待人類 PM 提醒。
+3. **保持 SSOT (Single Source of Truth)**：
+   - `docs/project/` 底下的文件應視為專案的正式紀錄。

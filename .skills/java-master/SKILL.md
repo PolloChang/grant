@@ -29,6 +29,7 @@ allowed-tools: ["file_reader", "file_writer", "terminal_executor"]
 1. **任務拆解 (更新 PLAN.md)** ：
    - 讀取指定的 PRD、ADR 或是 `AGENTS.md`。
    - 在 `docs/PLAN.md` 中將開發任務拆解為細粒度的 Checklist。
+   - **[重要] 計畫同步**：產出 `implementation_plan.md` 時，主動同步至 `docs/project/`。
 2. **逐步實作** ：
    - 嚴格遵守 Java 21 規範（如使用 Records, Constructor Injection）。
    - 實作的範圍僅限於 `src/main/` 結構下。
@@ -39,4 +40,6 @@ allowed-tools: ["file_reader", "file_writer", "terminal_executor"]
 
 ## 結束條件
 
-系統編譯成功，完成 `docs/PLAN.md` 階段性任務，並向使用者報告。後續的測試將交由 SDET (Google Jules) 負責驗證。
+- 系統編譯成功，完成 `docs/PLAN.md` 階段性任務。
+- **[重要] 成果同步**：將產出的 `walkthrough.md` 同步至 `docs/project/` 目錄下。
+- 向使用者報告進度，後續測試將交由 SDET (Google Jules) 負責驗證。

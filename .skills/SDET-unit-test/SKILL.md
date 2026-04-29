@@ -18,7 +18,8 @@ allowed-tools: ["file_reader", "file_writer", "terminal_executor"]
 ## 執行流程
 
 1. **狀態讀取** ：閱讀 `docs/PLAN.md` 或直接檢視 `src/main/` 了解剛剛完成了哪些類別與功能。
-2. **撰寫測試 (AAA / BDD 模式)** ：
+2. **制定計畫** ：產出 `implementation_plan.md` 並**主動同步**至 `docs/project/`。
+3. **撰寫測試 (AAA / BDD 模式)** ：
    - 使用 **JUnit 5** 與 **Mockito** 。所有檔案 **必須** 放在 `src/test/java/` 與 `src/test/resources/` 對應的套件下。
    - **單元測試 (Unit Test)**：針對 Domain/Records/Service 的純業務邏輯進行隔離測試（Mock Repository）。
    - **整合測試與架構驗證**：
@@ -30,6 +31,7 @@ allowed-tools: ["file_reader", "file_writer", "terminal_executor"]
    - 命名規範：測試方法需具備高度描述性（例如 `should_RollbackTransaction_When_VersionMismatch()` ）。
 3. **產出報告** ：
    - 測試若有失敗，立即更新 `docs/QA-REPORT.md`。
+   - **[重要] 文件同步**：產出 `walkthrough.md` 或 `task.md` 後，必須主動將其內容同步至 `docs/project/` 目錄下。
 
 ## 文件維護
 
