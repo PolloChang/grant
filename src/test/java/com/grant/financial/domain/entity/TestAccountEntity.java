@@ -8,13 +8,13 @@ import org.hibernate.envers.Audited;
 @Table(name = "test_account")
 @Audited
 public class TestAccountEntity extends BaseEntity {
-    private String accountName;
+  private String accountName;
 
-    public String getAccountName() {
-        return accountName;
-    }
+  public String getAccountName() {
+    return accountName;
+  }
 
-    public void setAccountName(String accountName) {
-        this.accountName = accountName;
-    }
+  public void setAccountName(String accountName) {
+    this.accountName = accountName;
+  }
 }
