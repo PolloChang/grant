@@ -55,10 +55,13 @@ public class SecurityRBAC_IT {
   @Test
   @DisplayName("Should redirect unauthenticated users to login for protected paths")
   void should_RedirectToLogin_When_Unauthenticated() throws Exception {
-    mockMvc.perform(get("/")).andExpect(status().is3xxRedirection())
+    mockMvc
+        .perform(get("/"))
+        .andExpect(status().is3xxRedirection())
         .andExpect(redirectedUrlPattern("**/login"));
 
-    mockMvc.perform(get("/api/v1/transactions/test-account/balance"))
+    mockMvc
+        .perform(get("/api/v1/transactions/test-account/balance"))
         .andExpect(status().is3xxRedirection())
         .andExpect(redirectedUrlPattern("**/login"));
   }
@@ -67,54 +70,52 @@ public class SecurityRBAC_IT {
   @WithMockUser(roles = "USER")
   @DisplayName("Should allow ROLE_USER to access transaction endpoints")
   void should_AllowUserRole_To_AccessTransactionEndpoints() throws Exception {
-    mockMvc.perform(get("/api/v1/transactions/export"))
-        .andExpect(status().isOk()); 
+    mockMvc.perform(get("/api/v1/transactions/export")).andExpect(status().isOk());
   }
 
   @Test
   @WithMockUser(roles = "FINANCE_ADMIN")
   @DisplayName("Should allow ROLE_FINANCE_ADMIN to access general account endpoints")
   void should_AllowFinanceAdmin_To_AccessAccountEndpoints() throws Exception {
-    mockMvc.perform(get("/api/v1/accounts/test-account/balance"))
-        .andExpect(status().isOk()); 
+    mockMvc.perform(get("/api/v1/accounts/test-account/balance")).andExpect(status().isOk());
   }
 
   @Test
   @WithMockUser(roles = "USER")
   @DisplayName("Should deny ROLE_USER from accessing admin endpoints")
   void should_DenyUserRole_From_AdminEndpoints() throws Exception {
-    mockMvc.perform(get("/api/v1/admin/status"))
-        .andExpect(status().isForbidden());
+    mockMvc.perform(get("/api/v1/admin/status")).andExpect(status().isForbidden());
   }
 
   @Test
   @WithMockUser(roles = "FINANCE_ADMIN")
   @DisplayName("Should allow ROLE_FINANCE_ADMIN to access admin endpoints")
   void should_AllowFinanceAdminRole_To_AccessAdminEndpoints() throws Exception {
-    mockMvc.perform(get("/api/v1/admin/status"))
-        .andExpect(status().isOk());
+    mockMvc.perform(get("/api/v1/admin/status")).andExpect(status().isOk());
   }
 
   @Test
   @WithMockUser(roles = "ORG_ADMIN")
   @DisplayName("Should allow ROLE_ORG_ADMIN to access admin endpoints")
   void should_AllowOrgAdminRole_To_AccessAdminEndpoints() throws Exception {
-    mockMvc.perform(get("/api/v1/admin/status"))
-        .andExpect(status().isOk());
+    mockMvc.perform(get("/api/v1/admin/status")).andExpect(status().isOk());
   }
 
   @Test
   @WithMockUser(roles = "FINANCE_ADMIN")
-  @DisplayName("Should deny ROLE_FINANCE_ADMIN from accessing transaction endpoints (Role isolation)")
+  @DisplayName(
+      "Should deny ROLE_FINANCE_ADMIN from accessing transaction endpoints (Role isolation)")
   void should_DenyFinanceAdminRole_From_TransactionEndpoints() throws Exception {
-    mockMvc.perform(get("/api/v1/transactions/test-account/balance"))
+    mockMvc
+        .perform(get("/api/v1/transactions/test-account/balance"))
         .andExpect(status().isForbidden());
   }
 
   @Test
   @DisplayName("Should successfully authenticate with valid credentials via form login")
   void should_Authenticate_When_ValidCredentials() throws Exception {
-    mockMvc.perform(formLogin().user("testadmin").password("testpassword"))
+    mockMvc
+        .perform(formLogin().user("testadmin").password("testpassword"))
         .andExpect(authenticated().withUsername("testadmin"))
         .andExpect(redirectedUrl("/"));
   }
@@ -122,7 +123,8 @@ public class SecurityRBAC_IT {
   @Test
   @DisplayName("Should fail authentication with invalid credentials")
   void should_NotAuthenticate_When_InvalidCredentials() throws Exception {
-    mockMvc.perform(formLogin().user("testadmin").password("wrongpassword"))
+    mockMvc
+        .perform(formLogin().user("testadmin").password("wrongpassword"))
         .andExpect(unauthenticated())
         .andExpect(redirectedUrl("/login?error"));
   }

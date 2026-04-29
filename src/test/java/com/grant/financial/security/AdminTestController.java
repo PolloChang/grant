@@ -6,8 +6,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * A dummy controller used only for integration testing of RBAC rules.
- * This ensures that paths under /api/v1/admin/** are correctly protected.
+ * A dummy controller used only for integration testing of RBAC rules. This ensures that paths under
+ * /api/v1/admin/** are correctly protected.
  */
 @RestController
 @RequestMapping("/api/v1/admin")
