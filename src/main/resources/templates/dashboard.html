@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
     <title>Dashboard - Financial Management System</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/style.css}">
@@ -21,11 +23,35 @@
 
     <main class="dashboard-container">
         <header class="page-header">
-            <h2>System Dashboard</h2>
-            <p>Overview of your financial atomic operations.</p>
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                <div>
+                    <h2>System Dashboard</h2>
+                    <p>Overview of your financial atomic operations.</p>
+                </div>
+                <div class="account-selector-container">
+                    <label for="accountSelector">Account:</label>
+                    <select id="accountSelector" class="account-selector">
+                        <option value="">Loading...</option>
+                    </select>
+                    <button class="btn btn-sm btn-outline" onclick="openModal('accountModal')">Add</button>
+                </div>
+            </div>
         </header>
 
         <div class="cards-grid">
+            <div class="card stat-card">
+                <div class="card-icon wallet-icon">💰</div>
+                <div class="card-content">
+                    <h3>Balance</h3>
+                    <p id="currentBalance" style="font-size: 1.5rem; font-weight: 700;">0.00</p>
+                    <div class="mt-3">
+                        <button class="btn btn-sm btn-primary" onclick="openTransactionModal('deposit')">Income</button>
+                        <button class="btn btn-sm btn-outline" onclick="openTransactionModal('withdraw')">Expense</button>
+                        <button class="btn btn-sm btn-secondary" onclick="openModal('transferModal')">Transfer</button>
+                    </div>
+                </div>
+            </div>
+
             <div class="card stat-card" sec:authorize="hasAnyRole('FINANCE_ADMIN', 'ORG_ADMIN')">
                 <div class="card-icon admin-icon">🛡️</div>
                 <div class="card-content">
@@ -43,25 +69,24 @@
                     <a href="/api/v1/transactions/batch/export" class="btn btn-secondary mt-3">Download Template</a>
                 </div>
             </div>
-            
-            <div class="card stat-card">
-                <div class="card-icon wallet-icon">💰</div>
-                <div class="card-content">
-                    <h3>My Accounts</h3>
-                    <p>View personal balances and transaction history.</p>
-                    <button class="btn btn-outline mt-3">View History</button>
-                </div>
-            </div>
         </div>
         
         <section class="recent-activity">
-            <h3>Recent Activity</h3>
-            <div class="activity-list">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h3>Recent Activity</h3>
+                <button class="btn btn-sm btn-outline" onclick="loadTransactions()">Refresh</button>
+            </div>
+            <div id="transactionList">
                 <div class="empty-state">
                     No recent transactions to display.
                 </div>
             </div>
         </section>
     </main>
+
+    <div th:replace="~{components/transaction-modals :: transaction-modals}"></div>
+
+    <script th:src="@{/js/accounts.js}"></script>
+    <script th:src="@{/js/transactions.js}"></script>
 </body>
 </html>

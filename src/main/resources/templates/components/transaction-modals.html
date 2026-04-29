@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+    <div th:fragment="transaction-modals">
+        <!-- New Transaction Modal -->
+        <div id="transactionModal" class="modal-overlay">
+            <div class="modal-container">
+                <div class="modal-header">
+                    <h3 id="modalTitle">New Transaction</h3>
+                    <button class="close-modal" onclick="closeModal('transactionModal')">&times;</button>
+                </div>
+                <form id="transactionForm" class="login-form">
+                    <input type="hidden" id="transactionUid" name="uid">
+                    <input type="hidden" id="transactionType" value="deposit">
+                    
+                    <div class="form-group">
+                        <label for="amount">Amount</label>
+                        <input type="number" id="amount" name="amount" class="form-control" step="0.01" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="modalCurrency">Currency</label>
+                        <input type="text" id="modalCurrency" name="currency" class="form-control" readonly>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="description">Description</label>
+                        <textarea id="description" name="description" class="form-control" rows="3"></textarea>
+                    </div>
+                    
+                    <div id="modalErrorMessage" class="alert alert-error" style="display: none;"></div>
+                    
+                    <button type="submit" class="btn btn-primary btn-block">Save Transaction</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Transfer Modal -->
+        <div id="transferModal" class="modal-overlay">
+            <div class="modal-container">
+                <div class="modal-header">
+                    <h3>Transfer Funds</h3>
+                    <button class="close-modal" onclick="closeModal('transferModal')">&times;</button>
+                </div>
+                <form id="transferForm" class="login-form">
+                    <div class="form-group">
+                        <label for="toAccount">To Account Number</label>
+                        <input type="text" id="toAccount" name="toAccount" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="transferAmount">Amount</label>
+                        <input type="number" id="transferAmount" name="amount" class="form-control" step="0.01" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="transferCurrency">Currency</label>
+                        <input type="text" id="transferCurrency" name="currency" class="form-control" readonly>
+                    </div>
+                    
+                    <div id="transferErrorMessage" class="alert alert-error" style="display: none;"></div>
+                    
+                    <button type="submit" class="btn btn-primary btn-block">Transfer</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Create Account Modal -->
+        <div id="accountModal" class="modal-overlay">
+            <div class="modal-container">
+                <div class="modal-header">
+                    <h3>Add New Account</h3>
+                    <button class="close-modal" onclick="closeModal('accountModal')">&times;</button>
+                </div>
+                <form id="accountForm" class="login-form">
+                    <div class="form-group">
+                        <label for="newAccountName">Account Name</label>
+                        <input type="text" id="newAccountName" name="accountName" class="form-control" placeholder="e.g. Savings" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="newCurrency">Currency</label>
+                        <select id="newCurrency" name="currency" class="form-control" required>
+                            <option value="TWD">TWD</option>
+                            <option value="USD">USD</option>
+                            <option value="JPY">JPY</option>
+                        </select>
+                    </div>
+                    
+                    <div id="accountErrorMessage" class="alert alert-error" style="display: none;"></div>
+                    
+                    <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -58,3 +58,6 @@ allowed-tools: ["file_reader", "file_writer", "terminal_executor"]
 3. **Flyway Checksum 與錯誤修復原則**：
    - 如果 Flyway 腳本**執行失敗且被 Rollback** (如 DDL 語法錯誤且資料庫未紀錄)，可以直接修改該腳本。
    - 如果 Flyway 腳本**已成功執行並記錄在 `flyway_schema_history`**，**絕對禁止**回去修改原腳本，否則會引發 Checksum Mismatch 錯誤導致服務無法啟動。必須開一支全新的腳本 (例如 V4) 來執行 UPDATE 修復。
+4. **Spring Security CSRF 與 SPA Frontend Fetch 整合**：
+   - 當 Spring Security 啟用時，預設會開啟 CSRF 防護，這會攔截所有未夾帶有效 CSRF Token 的 POST/PUT/DELETE 請求並回傳 403 Forbidden。
+   - 在傳統 Thymeleaf `<form>` 中會自動注入 Token，但在 SPA 架構下使用 JavaScript `fetch` 發送 API 請求時，**必須手動**從 `<head>` 的 `<meta>` 標籤讀取 `_csrf` Token 與 `_csrf_header` 名稱，並將其加入到 `fetch` 的 `headers` 中，否則所有寫入操作都會失敗。
