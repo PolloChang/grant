@@ -1,6 +1,7 @@
 package com.grant.financial.service;
 
 import com.grant.financial.domain.entity.AccountRecord;
+import com.grant.financial.dto.AtomicUpdateRequest;
 import com.grant.financial.exception.InsufficientFundsException;
 import com.grant.financial.exception.TransactionReversalException;
 import com.grant.financial.repository.AccountRecordRepository;
@@ -9,6 +10,9 @@ import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,6 +27,12 @@ public class TransactionService {
   @Transactional(readOnly = true)
   public BigDecimal getBalance(String accountNo) {
     return accountRecordRepository.calculateBalance(accountNo);
+  }
+
+  /** 查詢帳戶明細 (分頁) */
+  @Transactional(readOnly = true)
+  public Page<AccountRecord> getTransactionsByAccount(String accountNo, Pageable pageable) {
+    return accountRecordRepository.findByAccountNo(accountNo, pageable);
   }
 
   /** 存款 (新增正向紀錄) */
@@ -150,5 +160,47 @@ public class TransactionService {
 
       log.info("Reversed record id {} for account {}", oldRecord.getId(), oldRecord.getAccountNo());
     }
+  }
+
+  /** 原子性修改紀錄 */
+  @Transactional(rollbackFor = Exception.class)
+  public AccountRecord updateTransaction(UUID uid, AtomicUpdateRequest request) {
+    AccountRecord oldRecord =
+        accountRecordRepository
+            .findByUid(uid)
+            .orElseThrow(() -> new IllegalArgumentException("Record not found for uid: " + uid));
+
+    if (!oldRecord.getVersion().equals(request.version())) {
+      throw new ObjectOptimisticLockingFailureException(AccountRecord.class, oldRecord.getId());
+    }
+
+    if (oldRecord.getStatus() != 0) {
+      throw new IllegalArgumentException("Only active records can be updated.");
+    }
+
+    List<AccountRecord> relatedRecords = accountRecordRepository.findByTxId(oldRecord.getTxId());
+    if (relatedRecords.size() > 1) {
+      throw new IllegalArgumentException(
+          "Cannot update linked transaction (e.g. transfer) directly.");
+    }
+
+    // 先沖銷原本的交易
+    reverseTransaction(oldRecord.getTxId());
+
+    BigDecimal newAmount = request.amount();
+    if (oldRecord.getAmount().compareTo(BigDecimal.ZERO) < 0) {
+      newAmount = newAmount.negate();
+    }
+
+    AccountRecord newRecord = new AccountRecord();
+    newRecord.setAccountNo(oldRecord.getAccountNo());
+    newRecord.setAmount(newAmount);
+    newRecord.setCurrency(request.currency());
+    newRecord.setDescription(request.description());
+    newRecord.setTxId("TX-" + UUID.randomUUID().toString());
+    newRecord.setStatus(0);
+
+    log.info("Updated transaction uid {} with new txId {}", uid, newRecord.getTxId());
+    return accountRecordRepository.save(newRecord);
   }
 }
