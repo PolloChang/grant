@@ -272,14 +272,14 @@ public class TransactionServiceTest {
     when(accountRecordRepository.findByUid(uid)).thenReturn(java.util.Optional.of(oldRecord));
     // Simulate multiple records for this txId (e.g. a transfer)
     when(accountRecordRepository.findByTxId(txId))
-        .thenReturn(java.util.Arrays.asList(oldRecord, new AccountRecord()));
+        .thenReturn(java.util.Arrays.asList(oldRecord, new AccountRecord(), new AccountRecord())); // 3 records will throw the exception
 
     // Act & Assert
     IllegalArgumentException exception =
         assertThrows(
             IllegalArgumentException.class,
             () -> transactionService.updateTransaction(uid, request));
-    assertTrue(exception.getMessage().contains("linked transaction"));
+    assertTrue(exception.getMessage().contains("complex split transactions"));
   }
 
   @Test
