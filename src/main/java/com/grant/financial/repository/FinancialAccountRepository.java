@@ -9,6 +9,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface FinancialAccountRepository extends JpaRepository<FinancialAccount, Long> {
   List<FinancialAccount> findByUser(User user);
+
   Optional<FinancialAccount> findByUid(UUID uid);
+
   Optional<FinancialAccount> findByAccountNo(String accountNo);
 }

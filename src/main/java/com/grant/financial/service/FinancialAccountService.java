@@ -19,16 +19,20 @@ public class FinancialAccountService {
 
   @Transactional(readOnly = true)
   public List<FinancialAccount> getAccountsByUser(String username) {
-    User user = userRepository.findByUsername(username)
-        .orElseThrow(() -> new RuntimeException("User not found: " + username));
+    User user =
+        userRepository
+            .findByUsername(username)
+            .orElseThrow(() -> new RuntimeException("User not found: " + username));
     return accountRepository.findByUser(user);
   }
 
   @Transactional
   public FinancialAccount createAccount(String username, String accountName, String currency) {
-    User user = userRepository.findByUsername(username)
-        .orElseThrow(() -> new RuntimeException("User not found: " + username));
-    
+    User user =
+        userRepository
+            .findByUsername(username)
+            .orElseThrow(() -> new RuntimeException("User not found: " + username));
+
     FinancialAccount account = new FinancialAccount();
     account.setUid(UUID.randomUUID());
     account.setAccountName(accountName);
@@ -36,22 +40,26 @@ public class FinancialAccountService {
     account.setAccountNo("ACC-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase());
     account.setUser(user);
     account.setStatus(0); // 0: Active
-    
+
     return accountRepository.save(account);
   }
 
   @Transactional
   public FinancialAccount updateAccount(UUID uid, String accountName) {
-    FinancialAccount account = accountRepository.findByUid(uid)
-        .orElseThrow(() -> new RuntimeException("Account not found: " + uid));
+    FinancialAccount account =
+        accountRepository
+            .findByUid(uid)
+            .orElseThrow(() -> new RuntimeException("Account not found: " + uid));
     account.setAccountName(accountName);
     return accountRepository.save(account);
   }
 
   @Transactional(readOnly = true)
   public boolean hasAccounts(String username) {
-    User user = userRepository.findByUsername(username)
-        .orElseThrow(() -> new RuntimeException("User not found: " + username));
+    User user =
+        userRepository
+            .findByUsername(username)
+            .orElseThrow(() -> new RuntimeException("User not found: " + username));
     return !accountRepository.findByUser(user).isEmpty();
   }
 }

@@ -5,5 +5,4 @@ import jakarta.validation.constraints.Size;
 
 public record CreateAccountRequest(
     @NotBlank @Size(max = 100) String accountName,
-    @NotBlank @Size(min = 3, max = 3) String currency
-) {}
+    @NotBlank @Size(min = 3, max = 3) String currency) {}

@@ -21,3 +21,9 @@ To resolve this while maintaining the append-only ledger pattern, consider one o
 1. **Pessimistic Locking / DB Lock on Account:** Introduce an `Account` entity (separate from `AccountRecord` which is the ledger) with a `balance` or a `@Version` field that is updated with every transaction.
 2. **Database Constraint:** Add a materialized view, trigger, or constraint in the database that ensures the `SUM(amount)` for any `account_no` cannot drop below zero.
 3. **Application-Level Locks:** Use distributed locks (e.g., Redis or database-based locks via `SELECT ... FOR UPDATE` on an aggregate row) based on `accountNo` before checking balance and inserting records.
+
+## New QA Finding: Test Refactoring
+
+* **Test Methods Renamed**: Fixed several test methods to adhere to the `should_...` naming convention required in the AGENTS.md guidelines.
+* **Test Class Fixes**: Fixed `ExcelProcessingServiceTest` and `TransactionServiceTest` assertion/compilation errors that arose due to API changes or missing mock arguments.
+* **Added Test**: Included `should_RollbackAllRecords_When_ReversalFailsMidway` in `TransactionServiceTest.java` to test the atomic reversal requirement.

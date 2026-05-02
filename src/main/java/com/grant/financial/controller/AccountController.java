@@ -34,8 +34,9 @@ public class AccountController {
   @PostMapping
   public ResponseEntity<AccountResponse> createAccount(
       Principal principal, @Valid @RequestBody CreateAccountRequest request) {
-    FinancialAccount account = accountService.createAccount(
-        principal.getName(), request.accountName(), request.currency());
+    FinancialAccount account =
+        accountService.createAccount(
+            principal.getName(), request.accountName(), request.currency());
     return ResponseEntity.ok(mapToResponse(account));
   }
 

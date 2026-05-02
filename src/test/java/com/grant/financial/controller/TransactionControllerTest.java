@@ -37,7 +37,7 @@ public class TransactionControllerTest {
 
   @Test
   @WithMockUser
-  void updateTransaction_ValidRequest_ReturnsOk() throws Exception {
+  void should_ReturnOk_When_ValidUpdateRequest() throws Exception {
     UUID uid = UUID.randomUUID();
     AtomicUpdateRequest request =
         new AtomicUpdateRequest(new BigDecimal("150.00"), "USD", "Updated description", 1L);
@@ -65,7 +65,7 @@ public class TransactionControllerTest {
 
   @Test
   @WithMockUser
-  void updateTransaction_ValidationFailure_ReturnsBadRequest() throws Exception {
+  void should_ReturnBadRequest_When_UpdateValidationFails() throws Exception {
     UUID uid = UUID.randomUUID();
     // Invalid amount (negative)
     AtomicUpdateRequest request =
@@ -82,7 +82,7 @@ public class TransactionControllerTest {
 
   @Test
   @WithMockUser
-  void updateTransaction_OptimisticLocking_ReturnsConflict() throws Exception {
+  void should_ReturnConflict_When_UpdateOptimisticLockFails() throws Exception {
     UUID uid = UUID.randomUUID();
     AtomicUpdateRequest request =
         new AtomicUpdateRequest(new BigDecimal("150.00"), "USD", "Updated description", 1L);
@@ -101,7 +101,7 @@ public class TransactionControllerTest {
   }
 
   @Test
-  void updateTransaction_Unauthorized_Returns401() throws Exception {
+  void should_Return401_When_UnauthorizedAccessToUpdateTransaction() throws Exception {
     UUID uid = UUID.randomUUID();
     AtomicUpdateRequest request =
         new AtomicUpdateRequest(new BigDecimal("150.00"), "USD", "Updated", 1L);

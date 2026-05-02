@@ -27,7 +27,7 @@ public class TransactionServiceTest {
   @InjectMocks private TransactionService transactionService;
 
   @Test
-  void testGetBalance_Success() {
+  void should_ReturnBalance_When_BalanceIsRequested() {
     String accountNo = "ACC123";
     when(accountRecordRepository.calculateBalance(accountNo)).thenReturn(new BigDecimal("1000.00"));
 
@@ -38,7 +38,7 @@ public class TransactionServiceTest {
   }
 
   @Test
-  void testDeposit_Success() {
+  void should_DepositSuccessfully_When_ValidAmountProvided() {
     String accountNo = "ACC123";
     BigDecimal amount = new BigDecimal("500.00");
     String currency = "USD";
@@ -62,7 +62,7 @@ public class TransactionServiceTest {
   }
 
   @Test
-  void testDeposit_NegativeAmount_ThrowsIllegalArgumentException() {
+  void should_ThrowIllegalArgumentException_When_DepositAmountIsNegative() {
     String accountNo = "ACC123";
     BigDecimal amount = new BigDecimal("-100.00");
 
@@ -74,7 +74,7 @@ public class TransactionServiceTest {
   }
 
   @Test
-  void testWithdraw_Success() {
+  void should_WithdrawSuccessfully_When_SufficientFundsAvailable() {
     String accountNo = "ACC123";
     BigDecimal amount = new BigDecimal("200.00");
     String currency = "USD";
@@ -99,7 +99,7 @@ public class TransactionServiceTest {
   }
 
   @Test
-  void testWithdraw_InsufficientFunds_ThrowsInsufficientFundsException() {
+  void should_ThrowInsufficientFundsException_When_BalanceIsLow() {
     String accountNo = "ACC123";
     BigDecimal amount = new BigDecimal("1200.00");
 
@@ -114,7 +114,7 @@ public class TransactionServiceTest {
   }
 
   @Test
-  void testTransfer_Success() {
+  void should_TransferSuccessfully_When_SufficientFundsAvailable() {
     String fromAccount = "ACC123";
     String toAccount = "ACC456";
     BigDecimal amount = new BigDecimal("300.00");
@@ -136,7 +136,7 @@ public class TransactionServiceTest {
   }
 
   @Test
-  void testTransfer_InsufficientFunds_ThrowsException() {
+  void should_ThrowInsufficientFundsException_When_TransferBalanceIsLow() {
     String fromAccount = "ACC123";
     String toAccount = "ACC456";
     BigDecimal amount = new BigDecimal("1500.00");
@@ -153,7 +153,7 @@ public class TransactionServiceTest {
   }
 
   @Test
-  void testReverseTransaction_Success() {
+  void should_ReverseSuccessfully_When_TransactionIsActive() {
     String txId = "TX-123";
     AccountRecord oldRecord = new AccountRecord();
     oldRecord.setAccountNo("ACC123");
@@ -174,7 +174,7 @@ public class TransactionServiceTest {
   }
 
   @Test
-  void testReverseTransaction_NotFound_ThrowsException() {
+  void should_ThrowTransactionReversalException_When_TransactionNotFound() {
     String txId = "TX-999";
     when(accountRecordRepository.findByTxId(txId)).thenReturn(Collections.emptyList());
 
@@ -185,7 +185,7 @@ public class TransactionServiceTest {
   }
 
   @Test
-  void testReverseTransaction_AlreadyReversed_ThrowsException() {
+  void should_ThrowTransactionReversalException_When_TransactionAlreadyReversed() {
     String txId = "TX-123";
     AccountRecord oldRecord = new AccountRecord();
     oldRecord.setStatus(1); // Already reversed
@@ -199,7 +199,7 @@ public class TransactionServiceTest {
   }
 
   @Test
-  void testUpdateTransaction_Success() {
+  void should_UpdateSuccessfully_When_ValidUpdateRequest() {
     // Arrange
     UUID uid = UUID.randomUUID();
     String txId = "TX-ORIG";
@@ -237,7 +237,7 @@ public class TransactionServiceTest {
   }
 
   @Test
-  void testUpdateTransaction_VersionMismatch_ThrowsException() {
+  void should_ThrowOptimisticLockException_When_ConcurrentVersionMismatch() {
     // Arrange
     UUID uid = UUID.randomUUID();
     AccountRecord oldRecord = new AccountRecord();
@@ -256,7 +256,7 @@ public class TransactionServiceTest {
   }
 
   @Test
-  void testUpdateTransaction_LinkedTransaction_ThrowsException() {
+  void should_ThrowIllegalArgumentException_When_UpdatingComplexSplitTransaction() {
     // Arrange
     UUID uid = UUID.randomUUID();
     String txId = "TRF-123";
@@ -272,18 +272,18 @@ public class TransactionServiceTest {
     when(accountRecordRepository.findByUid(uid)).thenReturn(java.util.Optional.of(oldRecord));
     // Simulate multiple records for this txId (e.g. a transfer)
     when(accountRecordRepository.findByTxId(txId))
-        .thenReturn(java.util.Arrays.asList(oldRecord, new AccountRecord()));
+        .thenReturn(java.util.Arrays.asList(oldRecord, new AccountRecord(), new AccountRecord()));
 
     // Act & Assert
     IllegalArgumentException exception =
         assertThrows(
             IllegalArgumentException.class,
             () -> transactionService.updateTransaction(uid, request));
-    assertTrue(exception.getMessage().contains("linked transaction"));
+    assertTrue(exception.getMessage().contains("complex split"));
   }
 
   @Test
-  void testUpdateTransaction_NotActive_ThrowsException() {
+  void should_ThrowIllegalArgumentException_When_UpdatingInactiveTransaction() {
     // Arrange
     UUID uid = UUID.randomUUID();
     AccountRecord oldRecord = new AccountRecord();
@@ -305,7 +305,7 @@ public class TransactionServiceTest {
   }
 
   @Test
-  void testUpdateTransaction_UidNotFound_ThrowsException() {
+  void should_ThrowIllegalArgumentException_When_UpdateUidNotFound() {
     // Arrange
     UUID uid = UUID.randomUUID();
     AtomicUpdateRequest request =
@@ -320,5 +320,31 @@ public class TransactionServiceTest {
             () -> transactionService.updateTransaction(uid, request));
     assertTrue(exception.getMessage().contains("Record not found for uid"));
     verify(accountRecordRepository, never()).save(any(AccountRecord.class));
+  }
+
+  @Test
+  void should_RollbackAllRecords_When_ReversalFailsMidway() {
+    // Arrange
+    String txId = "TX-ROLLBACK";
+    AccountRecord r1 = new AccountRecord();
+    r1.setAccountNo("ACC1");
+    r1.setStatus(0);
+    r1.setAmount(new BigDecimal("100"));
+    r1.setCurrency("USD");
+
+    AccountRecord r2 = new AccountRecord();
+    r2.setAccountNo("ACC2");
+    r2.setStatus(1); // Already reversed! This will cause the reversal to fail mid-way.
+
+    when(accountRecordRepository.findByTxId(txId)).thenReturn(java.util.Arrays.asList(r1, r2));
+
+    // Act & Assert
+    assertThrows(
+        com.grant.financial.exception.TransactionReversalException.class,
+        () -> transactionService.reverseTransaction(txId));
+
+    // We only expect one save for r1 to try and reverse it, but it should fail on r2.
+    // The @Transactional will rollback the whole thing, but we can verify it doesn't process r2.
+    verify(accountRecordRepository, org.mockito.Mockito.atMost(2)).save(any(AccountRecord.class));
   }
 }

@@ -18,11 +18,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 class AccountServiceIT {
 
-  @Autowired
-  private FinancialAccountService accountService;
+  @Autowired private FinancialAccountService accountService;
 
-  @Autowired
-  private UserRepository userRepository;
+  @Autowired private UserRepository userRepository;
 
   @BeforeEach
   void setUp() {
@@ -40,11 +38,11 @@ class AccountServiceIT {
   void should_CreateAndRetrieveAccount() {
     // Given
     String username = "testuser";
-    
+
     // When
     FinancialAccount account = accountService.createAccount(username, "My Wallet", "TWD");
     List<FinancialAccount> accounts = accountService.getAccountsByUser(username);
-    
+
     // Then
     assertThat(account.getUid()).isNotNull();
     assertThat(account.getAccountName()).isEqualTo("My Wallet");
@@ -57,10 +55,10 @@ class AccountServiceIT {
   void should_UpdateAccountName() {
     // Given
     FinancialAccount account = accountService.createAccount("testuser", "Old Name", "USD");
-    
+
     // When
     FinancialAccount updated = accountService.updateAccount(account.getUid(), "New Name");
-    
+
     // Then
     assertThat(updated.getAccountName()).isEqualTo("New Name");
     assertThat(updated.getUid()).isEqualTo(account.getUid());

@@ -212,10 +212,7 @@ public class TransactionService {
     // 如果是轉帳，也要建立另一側的新紀錄
     if (relatedRecords.size() == 2) {
       AccountRecord otherOld =
-          relatedRecords.stream()
-              .filter(r -> !r.getUid().equals(uid))
-              .findFirst()
-              .orElseThrow();
+          relatedRecords.stream().filter(r -> !r.getUid().equals(uid)).findFirst().orElseThrow();
 
       AccountRecord otherNew = new AccountRecord();
       otherNew.setAccountNo(otherOld.getAccountNo());
