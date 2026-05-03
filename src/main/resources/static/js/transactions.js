@@ -257,7 +257,8 @@ document.getElementById('transactionForm')?.addEventListener('submit', async (e)
     e.preventDefault();
     const uid = document.getElementById('transactionUid').value;
     const type = document.getElementById('transactionType').value;
-    const amountInput = parseFloat(document.getElementById('amount').value);
+    // Automatically use absolute value to prevent validation errors on Add Expense
+    const amountInput = Math.abs(parseFloat(document.getElementById('amount').value));
     const description = document.getElementById('description').value;
     const currency = activeAccount.currency;
     
@@ -272,7 +273,7 @@ document.getElementById('transactionForm')?.addEventListener('submit', async (e)
         const currency = document.getElementById('modalCurrency').value;
         // AtomicUpdateRequest requires POSITIVE amount and valid version/currency
         body = { 
-            amount: Math.abs(amountInput), 
+            amount: amountInput, 
             currency: currency,
             description: description,
             version: parseInt(version)
@@ -299,7 +300,9 @@ document.getElementById('transactionForm')?.addEventListener('submit', async (e)
             loadBalance();
             loadTransactions();
         } else {
-            alert('Operation failed. Please check your inputs.');
+            const errData = await response.json().catch(() => ({}));
+            const errMsg = errData.message || 'Operation failed. Please check your inputs.';
+            alert(errMsg);
         }
     } catch (error) {
         alert('An error occurred.');
@@ -335,7 +338,7 @@ async function reverseTransaction(txId) {
 document.getElementById('transferForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const toAccount = document.getElementById('toAccount').value;
-    const amount = parseFloat(document.getElementById('transferAmount').value);
+    const amount = Math.abs(parseFloat(document.getElementById('transferAmount').value));
     const currency = activeAccount.currency;
 
     const csrfToken = document.querySelector('meta[name="_csrf"]')?.getAttribute('content');
@@ -359,7 +362,9 @@ document.getElementById('transferForm')?.addEventListener('submit', async (e) =>
             loadBalance();
             loadTransactions();
         } else {
-            alert('Transfer failed. Please check the recipient account number.');
+            const errData = await response.json().catch(() => ({}));
+            const errMsg = errData.message || 'Transfer failed. Please check your inputs.';
+            alert(errMsg);
         }
     } catch (error) {
         alert('An error occurred.');
