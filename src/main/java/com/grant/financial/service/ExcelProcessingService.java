@@ -54,19 +54,21 @@ public class ExcelProcessingService {
         String account = accountNameToNoMap.getOrDefault(accountInput, accountInput);
         String currency = getCellAsString(row.getCell(1));
         if (currency.isEmpty()) currency = "TWD";
-        double amountDouble = getCellAsDouble(row.getCell(2));
-        String description = getCellAsString(row.getCell(3));
-        String dateStr = getCellAsString(row.getCell(4));
+        String type = getCellAsString(row.getCell(2));
+        double amountDouble = getCellAsDouble(row.getCell(5));
+        String name = getCellAsString(row.getCell(8));
+        String dateStr = getCellAsString(row.getCell(10));
+        String timeStr = getCellAsString(row.getCell(11));
 
         AccountRecord record = new AccountRecord();
         record.setAccountNo(account);
         record.setCurrency(currency);
         record.setAmount(BigDecimal.valueOf(amountDouble));
-        record.setDescription(description);
+        record.setDescription(name + (type.isEmpty() ? "" : " [" + type + "]"));
         record.setStatus(2); // Staging
         record.setBatchId(batchId);
 
-        // Handle dates
+        // Handle dates and times
         try {
           LocalDate date;
           if (dateStr.contains("/")) {
@@ -76,7 +78,16 @@ public class ExcelProcessingService {
           } else {
             date = LocalDate.now();
           }
-          record.setTransactionDate(date.atStartOfDay());
+
+          java.time.LocalTime time = java.time.LocalTime.MIN;
+          if (!timeStr.isEmpty()) {
+            try {
+              time = java.time.LocalTime.parse(timeStr, DateTimeFormatter.ofPattern("HH:mm"));
+            } catch (Exception te) {
+              log.warn("Failed to parse time string '{}'", timeStr);
+            }
+          }
+          record.setTransactionDate(LocalDateTime.of(date, time));
         } catch (Exception e) {
           log.warn("Failed to parse date string '{}', defaulting to now.", dateStr);
           record.setTransactionDate(LocalDateTime.now());

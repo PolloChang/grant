@@ -38,3 +38,4 @@ out/
 logs/
 *.log
 *.log.*
+.aider*
