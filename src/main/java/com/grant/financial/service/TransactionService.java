@@ -316,4 +316,10 @@ public class TransactionService {
 
     return accountRecordRepository.findAll(spec);
   }
+
+  @Transactional(readOnly = true)
+  public com.grant.financial.dto.StatisticsResponse getStatistics(
+      String accountNo, java.time.LocalDateTime startDate, java.time.LocalDateTime endDate) {
+    return accountRecordRepository.calculateStatistics(accountNo, startDate, endDate);
+  }
 }

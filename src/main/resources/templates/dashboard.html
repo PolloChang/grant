@@ -8,6 +8,7 @@
     <title>Dashboard - Financial Management System</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
     <nav class="navbar">
@@ -75,6 +76,25 @@
                 </div>
             </div>
         </div>
+        
+        <section class="statistics-section" style="margin-top: 2rem; margin-bottom: 2rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h3>Income vs Expense</h3>
+                <div class="date-filter-container">
+                    <select id="dateRangeSelector" class="account-selector" onchange="loadStatistics()" style="background: rgba(15,23,42,0.7); border: 1px solid rgba(255,255,255,0.1); border-radius: 0.4rem; padding: 0.4rem; color: #f1f5f9;">
+                        <option value="all">All Time</option>
+                        <option value="weekly">This Week</option>
+                        <option value="monthly">This Month</option>
+                        <option value="yearly">This Year</option>
+                    </select>
+                </div>
+            </div>
+            <div class="card stat-card" style="display: flex; justify-content: center; padding: 1.5rem; background: rgba(30, 41, 59, 0.7); border: 1px solid rgba(255,255,255,0.1);">
+                <div style="width: 100%; max-width: 300px; height: 300px; position: relative;">
+                    <canvas id="statsChart"></canvas>
+                </div>
+            </div>
+        </section>
         
         <section class="recent-activity">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">

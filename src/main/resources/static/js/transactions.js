@@ -12,6 +12,76 @@ async function loadBalance() {
     }
 }
 
+let statsChartInstance = null;
+
+async function loadStatistics() {
+    if (!activeAccount) return;
+    
+    const range = document.getElementById('dateRangeSelector')?.value || 'all';
+    let url = `/api/v1/accounts/${activeAccount.accountNo}/statistics`;
+    
+    if (range !== 'all') {
+        const now = new Date();
+        let startDate = new Date();
+        if (range === 'weekly') {
+            startDate.setDate(now.getDate() - 7);
+        } else if (range === 'monthly') {
+            startDate.setMonth(now.getMonth() - 1);
+        } else if (range === 'yearly') {
+            startDate.setFullYear(now.getFullYear() - 1);
+        }
+        url += `?startDate=${startDate.toISOString()}&endDate=${now.toISOString()}`;
+    }
+
+    try {
+        const response = await fetch(url);
+        if (response.ok) {
+            const data = await response.json();
+            renderStatsChart(data);
+        }
+    } catch (error) {
+        console.error('Failed to load statistics:', error);
+    }
+}
+
+function renderStatsChart(data) {
+    const ctx = document.getElementById('statsChart');
+    if (!ctx) return;
+
+    if (statsChartInstance) {
+        statsChartInstance.destroy();
+    }
+
+    statsChartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Income', 'Expense'],
+            datasets: [{
+                data: [data.totalIncome || 0, data.totalExpense || 0],
+                backgroundColor: [
+                    'rgba(52, 211, 153, 0.8)', // Green
+                    'rgba(248, 113, 113, 0.8)'  // Red
+                ],
+                borderColor: [
+                    'rgba(52, 211, 153, 1)',
+                    'rgba(248, 113, 113, 1)'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { color: '#e2e8f0' }
+                }
+            }
+        }
+    });
+}
+
 async function loadTransactions() {
     if (!activeAccount) return;
     try {

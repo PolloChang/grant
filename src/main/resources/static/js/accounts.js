@@ -92,6 +92,7 @@ function onAccountChanged() {
         // Load balance and transactions
         if (typeof loadBalance === 'function') loadBalance();
         if (typeof loadTransactions === 'function') loadTransactions();
+        if (typeof loadStatistics === 'function') loadStatistics();
     }
 }
 

@@ -24,8 +24,10 @@ function switchTab(tab) {
     
     if (tab === 'accounts') {
         loadAccounts(accountsPage);
-    } else {
+    } else if (tab === 'transactions') {
         loadTransactions(transactionsPage);
+    } else if (tab === 'statistics') {
+        loadGlobalStatistics();
     }
 }
 
@@ -176,6 +178,93 @@ function debounceSearch() {
     clearTimeout(searchTimeout);
     searchTimeout = setTimeout(() => {
         if (currentTab === 'transactions') loadTransactions(0);
+    }, 500);
+}
+
+let globalStatsChartInstance = null;
+
+async function loadGlobalStatistics() {
+    const accountNo = document.getElementById('statsAccountNo').value;
+    const range = document.getElementById('statsDateRange').value;
+    
+    let url = '/api/v1/admin/transactions/statistics';
+    const params = new URLSearchParams();
+    
+    if (accountNo) {
+        params.append('accountNo', accountNo);
+    }
+    
+    if (range !== 'all') {
+        const now = new Date();
+        let startDate = new Date();
+        if (range === 'weekly') {
+            startDate.setDate(now.getDate() - 7);
+        } else if (range === 'monthly') {
+            startDate.setMonth(now.getMonth() - 1);
+        } else if (range === 'yearly') {
+            startDate.setFullYear(now.getFullYear() - 1);
+        }
+        params.append('startDate', startDate.toISOString());
+        params.append('endDate', now.toISOString());
+    }
+    
+    if (params.toString()) {
+        url += '?' + params.toString();
+    }
+
+    try {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error('Failed to fetch statistics');
+        const data = await response.json();
+        renderGlobalStatsChart(data);
+    } catch (err) {
+        console.error(err);
+    }
+}
+
+function renderGlobalStatsChart(data) {
+    const ctx = document.getElementById('globalStatsChart');
+    if (!ctx) return;
+
+    if (globalStatsChartInstance) {
+        globalStatsChartInstance.destroy();
+    }
+
+    globalStatsChartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Total Income', 'Total Expense'],
+            datasets: [{
+                data: [data.totalIncome || 0, data.totalExpense || 0],
+                backgroundColor: [
+                    'rgba(52, 211, 153, 0.8)',
+                    'rgba(248, 113, 113, 0.8)'
+                ],
+                borderColor: [
+                    'rgba(52, 211, 153, 1)',
+                    'rgba(248, 113, 113, 1)'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { color: '#e2e8f0' }
+                }
+            }
+        }
+    });
+}
+
+let statsSearchTimeout;
+function debounceStatsSearch() {
+    clearTimeout(statsSearchTimeout);
+    statsSearchTimeout = setTimeout(() => {
+        loadGlobalStatistics();
     }, 500);
 }
 
