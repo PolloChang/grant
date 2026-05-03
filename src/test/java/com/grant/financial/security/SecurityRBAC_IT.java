@@ -39,7 +39,7 @@ public class SecurityRBAC_IT {
       User user = new User();
       user.setUsername("testadmin");
       user.setPassword(passwordEncoder.encode("testpassword"));
-      user.setRole("ROLE_ORG_ADMIN");
+      user.getRoles().add("ROLE_ORG_ADMIN");
       user.setStatus(0);
       userRepository.save(user);
     }

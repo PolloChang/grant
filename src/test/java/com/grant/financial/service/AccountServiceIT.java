@@ -28,7 +28,7 @@ class AccountServiceIT {
       User user = new User();
       user.setUsername("testuser");
       user.setPassword("password");
-      user.setRole("ROLE_USER");
+      user.getRoles().add("ROLE_USER");
       user.setUid(java.util.UUID.randomUUID());
       userRepository.save(user);
     }

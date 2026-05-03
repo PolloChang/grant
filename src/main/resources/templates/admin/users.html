@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="User Management - Manage system users and their roles">
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <title>User Management - Grant Financial</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .admin-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        .page-header h1 {
+            font-size: 1.75rem;
+            background: linear-gradient(to right, #818cf8, #34d399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .users-table-wrapper {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 1rem;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+        }
+        .users-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .users-table thead tr {
+            background: rgba(79, 70, 229, 0.2);
+        }
+        .users-table th {
+            padding: 1rem 1.25rem;
+            text-align: left;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #94a3b8;
+        }
+        .users-table td {
+            padding: 1rem 1.25rem;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            font-size: 0.875rem;
+            color: #e2e8f0;
+        }
+        .users-table tbody tr:hover {
+            background: rgba(79, 70, 229, 0.07);
+            transition: background 0.15s;
+        }
+        .role-badge {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 9999px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin: 0.15rem;
+            letter-spacing: 0.03em;
+        }
+        .role-user { background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
+        .role-finance { background: rgba(245,158,11,0.15); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
+        .role-org { background: rgba(139,92,246,0.15); color: #a78bfa; border: 1px solid rgba(139,92,246,0.3); }
+        .status-active   { color: #34d399; font-weight: 500; }
+        .status-disabled { color: #94a3b8; font-weight: 500; }
+        .action-btns { display: flex; gap: 0.5rem; }
+        .table-empty { text-align: center; padding: 3rem; color: #94a3b8; }
+        .pagination { display: flex; justify-content: center; gap: 0.5rem; padding: 1rem; }
+        .pagination button {
+            padding: 0.4rem 0.9rem;
+            border-radius: 0.5rem;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(30,41,59,0.6);
+            color: #e2e8f0;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.15s;
+        }
+        .pagination button:hover, .pagination button.active { background: var(--primary-color); border-color: var(--primary-color); }
+        .pagination button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        /* Modal */
+        .modal-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
+            z-index: 1000; align-items: center; justify-content: center;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-box {
+            background: #1e293b;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 1rem;
+            padding: 2rem;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.8);
+            animation: slideUp 0.25s ease-out;
+        }
+        .modal-box h3 { margin-bottom: 1.5rem; font-size: 1.1rem; color: #f1f5f9; }
+        .modal-field { margin-bottom: 1.25rem; }
+        .modal-field label { display: block; font-size: 0.8rem; color: #94a3b8; margin-bottom: 0.4rem; font-weight: 500; }
+        .modal-field input[type=text],
+        .modal-field input[type=password] {
+            width: 100%; padding: 0.6rem 0.9rem;
+            background: rgba(15,23,42,0.7); border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 0.5rem; color: #f1f5f9; font-size: 0.9rem;
+        }
+        .modal-field input:focus { outline: none; border-color: var(--primary-color); }
+        .roles-checkboxes { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.25rem; }
+        .roles-checkboxes label {
+            display: flex; align-items: center; gap: 0.6rem;
+            cursor: pointer; font-size: 0.875rem; color: #e2e8f0; font-weight: 400;
+        }
+        .roles-checkboxes input[type=checkbox] { accent-color: var(--primary-color); width: 1rem; height: 1rem; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.75rem; }
+        .password-hint { font-size: 0.75rem; color: #94a3b8; margin-top: 0.3rem; }
+        .alert-error { color: #f87171; font-size: 0.82rem; margin-top: 0.5rem; display: none; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">Grant Financial</div>
+        <div class="nav-user">
+            <a th:href="@{/}" class="btn btn-sm btn-outline" style="margin-right:0.5rem;">← Dashboard</a>
+            <span class="user-greeting">Hello, <span sec:authentication="name">User</span></span>
+            <span class="role-badge role-org" style="margin-left:0.5rem;">ORG ADMIN</span>
+            <form th:action="@{/logout}" method="post" class="inline-form" style="margin-left:0.75rem;">
+                <button type="submit" class="btn btn-sm btn-outline">Logout</button>
+            </form>
+        </div>
+    </nav>
+
+    <main class="admin-container">
+        <div class="page-header">
+            <div>
+                <h1>User Management</h1>
+                <p style="color:#94a3b8; margin-top:0.25rem; font-size:0.9rem;">Manage system users and their roles.</p>
+            </div>
+            <button class="btn btn-primary" onclick="openCreateModal()">+ Add User</button>
+        </div>
+
+        <div class="users-table-wrapper">
+            <table class="users-table" id="usersTable">
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Roles</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="usersTableBody">
+                    <tr><td colspan="5" class="table-empty">Loading...</td></tr>
+                </tbody>
+            </table>
+            <div class="pagination" id="paginationControls"></div>
+        </div>
+    </main>
+
+    <!-- Create User Modal -->
+    <div class="modal-overlay" id="createModal">
+        <div class="modal-box">
+            <h3>➕ Add New User</h3>
+            <div class="modal-field">
+                <label for="newUsername">Username</label>
+                <input type="text" id="newUsername" placeholder="e.g. john.doe" autocomplete="off">
+            </div>
+            <div class="modal-field">
+                <label for="newPassword">Password</label>
+                <input type="password" id="newPassword" placeholder="Minimum 8 characters" autocomplete="new-password">
+                <p class="password-hint">Must be at least 8 characters.</p>
+            </div>
+            <div class="modal-field">
+                <label>Roles (select at least one)</label>
+                <div class="roles-checkboxes" id="createRolesCheckboxes">
+                    <label><input type="checkbox" value="ROLE_USER"> USER — Personal bookkeeping</label>
+                    <label><input type="checkbox" value="ROLE_FINANCE_ADMIN"> FINANCE ADMIN — Account management &amp; reports</label>
+                    <label><input type="checkbox" value="ROLE_ORG_ADMIN"> ORG ADMIN — Member management</label>
+                </div>
+            </div>
+            <div class="alert-error" id="createError"></div>
+            <div class="modal-actions">
+                <button class="btn btn-outline" onclick="closeModal('createModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="submitCreateUser()">Create</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit User Modal -->
+    <div class="modal-overlay" id="editModal">
+        <div class="modal-box">
+            <h3>✏️ Edit User</h3>
+            <input type="hidden" id="editUid">
+            <input type="hidden" id="editVersion">
+            <div class="modal-field">
+                <label>Username</label>
+                <input type="text" id="editUsername" disabled style="opacity:0.5; cursor:not-allowed;">
+            </div>
+            <div class="modal-field">
+                <label for="editPassword">New Password</label>
+                <input type="password" id="editPassword" placeholder="Leave blank to keep unchanged" autocomplete="new-password">
+                <p class="password-hint">Leave blank to keep the current password.</p>
+            </div>
+            <div class="modal-field">
+                <label>Roles</label>
+                <div class="roles-checkboxes" id="editRolesCheckboxes">
+                    <label><input type="checkbox" value="ROLE_USER"> USER — Personal bookkeeping</label>
+                    <label><input type="checkbox" value="ROLE_FINANCE_ADMIN"> FINANCE ADMIN — Account management &amp; reports</label>
+                    <label><input type="checkbox" value="ROLE_ORG_ADMIN"> ORG ADMIN — Member management</label>
+                </div>
+            </div>
+            <div class="alert-error" id="editError"></div>
+            
+            <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.05); margin: 1.5rem 0;">
+            <div style="background: rgba(15,23,42,0.4); padding: 1rem; border-radius: 0.5rem; font-size: 0.75rem;">
+                <h4 style="color: #94a3b8; margin-bottom: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;">Audit Information</h4>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; color: #cbd5e1;">
+                    <div><span style="color: #64748b;">UID:</span> <span id="auditUid" style="word-break: break-all; font-family: monospace;"></span></div>
+                    <div><span style="color: #64748b;">Status:</span> <span id="auditStatus"></span></div>
+                    <div><span style="color: #64748b;">Created By:</span> <span id="auditCreatedBy"></span></div>
+                    <div><span style="color: #64748b;">Created Date:</span> <span id="auditCreatedDate"></span></div>
+                    <div><span style="color: #64748b;">Modified By:</span> <span id="auditModifiedBy"></span></div>
+                    <div><span style="color: #64748b;">Modified Date:</span> <span id="auditModifiedDate"></span></div>
+                    <div><span style="color: #64748b;">Tx ID:</span> <span id="auditTxId">—</span></div>
+                    <div><span style="color: #64748b;">Batch ID:</span> <span id="auditBatchId">—</span></div>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn btn-outline" onclick="closeModal('editModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="submitUpdateUser()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Disable Confirm Modal -->
+    <div class="modal-overlay" id="disableModal">
+        <div class="modal-box">
+            <h3>⚠️ Disable User</h3>
+            <input type="hidden" id="disableUid">
+            <input type="hidden" id="disableVersion">
+            <p style="color:#94a3b8; margin-bottom:1rem; font-size:0.9rem;">
+                Are you sure you want to disable <strong id="disableUsername" style="color:#f1f5f9;"></strong>?
+            </p>
+            <div class="modal-field">
+                <label for="disableReason">Reason for Disabling (Required)</label>
+                <textarea id="disableReason" placeholder="e.g. Employee left organization" 
+                          style="width: 100%; height: 80px; padding: 0.6rem 0.9rem; background: rgba(15,23,42,0.7); border: 1px solid rgba(255,255,255,0.1); border-radius: 0.5rem; color: #f1f5f9; font-size: 0.9rem; resize: none;"></textarea>
+            </div>
+            <div class="alert-error" id="disableError"></div>
+            <div class="modal-actions">
+                <button class="btn btn-outline" onclick="closeModal('disableModal')">Cancel</button>
+                <button class="btn btn-danger" onclick="confirmDisableUser()">Disable Account</button>
+            </div>
+        </div>
+    </div>
+
+    <script th:src="@{/js/user-management.js}"></script>
+</body>
+</html>

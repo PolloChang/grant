@@ -21,6 +21,8 @@ public class SecurityConfig {
             auth ->
                 auth.requestMatchers("/css/**", "/js/**", "/images/**", "/webjars/**")
                     .permitAll()
+                    .requestMatchers("/admin/**")
+                    .hasRole("ORG_ADMIN")
                     .requestMatchers("/api/v1/admin/**")
                     .hasAnyRole("FINANCE_ADMIN", "ORG_ADMIN")
                     .requestMatchers("/api/v1/transactions/**")

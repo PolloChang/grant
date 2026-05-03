@@ -13,6 +13,7 @@
     <nav class="navbar">
         <div class="nav-brand">Grant Financial</div>
         <div class="nav-user">
+            <a th:href="@{/admin/users}" sec:authorize="hasRole('ORG_ADMIN')" class="btn btn-sm btn-outline" style="margin-right:0.75rem;">👥 User Mgmt</a>
             <span class="user-greeting">Hello, <span sec:authentication="name">User</span></span>
             <span class="user-role badge" sec:authentication="principal.authorities">ROLE_USER</span>
             <form th:action="@{/logout}" method="post" class="inline-form">

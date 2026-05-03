@@ -34,9 +34,6 @@ public class TransactionControllerTest {
 
   @MockitoBean private com.grant.financial.service.ExcelProcessingService excelProcessingService;
 
-  @org.springframework.test.context.bean.override.mockito.MockitoBean
-  private com.grant.financial.service.ExcelProcessingService excelProcessingService;
-
   @Test
   @WithMockUser
   void updateTransaction_ValidRequest_ReturnsOk() throws Exception {
@@ -229,7 +226,7 @@ public class TransactionControllerTest {
             "test.xlsx",
             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
             "data".getBytes());
-    when(excelProcessingService.parseExcel(any(), any()))
+    when(excelProcessingService.parseExcel(any(), any(), any()))
         .thenReturn(java.util.Collections.emptyList());
 
     mockMvc

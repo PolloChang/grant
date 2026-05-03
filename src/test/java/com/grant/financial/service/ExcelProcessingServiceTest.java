@@ -1,11 +1,14 @@
 package com.grant.financial.service;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import com.grant.financial.domain.entity.AccountRecord;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.math.BigDecimal;
+import java.util.Collections;
 import java.util.List;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
@@ -20,7 +23,10 @@ public class ExcelProcessingServiceTest {
 
   @BeforeEach
   void setUp() {
-    excelProcessingService = new ExcelProcessingService();
+    FinancialAccountService mockAccountService = mock(FinancialAccountService.class);
+    when(mockAccountService.getAccountsByUser(org.mockito.ArgumentMatchers.anyString()))
+        .thenReturn(Collections.emptyList());
+    excelProcessingService = new ExcelProcessingService(mockAccountService);
   }
 
   @Test
@@ -55,7 +61,7 @@ public class ExcelProcessingServiceTest {
     String batchId = "B001";
 
     // Act
-    List<AccountRecord> records = excelProcessingService.parseExcel(bis, batchId);
+    List<AccountRecord> records = excelProcessingService.parseExcel(bis, batchId, "testuser");
 
     // Assert
     assertEquals(1, records.size());
@@ -91,7 +97,7 @@ public class ExcelProcessingServiceTest {
     ByteArrayInputStream bis = new ByteArrayInputStream(bos.toByteArray());
 
     // Act
-    List<AccountRecord> records = excelProcessingService.parseExcel(bis, "B002");
+    List<AccountRecord> records = excelProcessingService.parseExcel(bis, "B002", "testuser");
 
     // Assert
     assertEquals(1, records.size());
@@ -105,6 +111,7 @@ public class ExcelProcessingServiceTest {
     ByteArrayInputStream bis = new ByteArrayInputStream("Not an excel file".getBytes());
 
     // Act & Assert
-    assertThrows(RuntimeException.class, () -> excelProcessingService.parseExcel(bis, "B-ERR"));
+    assertThrows(
+        RuntimeException.class, () -> excelProcessingService.parseExcel(bis, "B-ERR", "testuser"));
   }
 }

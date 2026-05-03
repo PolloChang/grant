@@ -11,10 +11,11 @@ class UserTest {
     User user = new User();
     user.setUsername("john_doe");
     user.setPassword("securePassword123");
-    user.setRole("ADMIN");
+    user.getRoles().add("ROLE_USER");
+    user.getRoles().add("ROLE_FINANCE_ADMIN");
 
     assertThat(user.getUsername()).isEqualTo("john_doe");
     assertThat(user.getPassword()).isEqualTo("securePassword123");
-    assertThat(user.getRole()).isEqualTo("ADMIN");
+    assertThat(user.getRoles()).containsExactlyInAnyOrder("ROLE_USER", "ROLE_FINANCE_ADMIN");
   }
 }
