@@ -12,4 +12,10 @@ public record TransactionResponse(
     String currency,
     String description,
     Integer status,
-    LocalDateTime createdDate) {}
+    LocalDateTime createdDate,
+    String createdBy,
+    LocalDateTime lastModifiedDate,
+    String lastModifiedBy,
+    LocalDateTime transactionDate,
+    String batchId,
+    Long version) {}

@@ -34,6 +34,9 @@ public class TransactionControllerTest {
 
   @MockitoBean private com.grant.financial.service.ExcelProcessingService excelProcessingService;
 
+  @org.springframework.test.context.bean.override.mockito.MockitoBean
+  private com.grant.financial.service.ExcelProcessingService excelProcessingService;
+
   @Test
   @WithMockUser
   void updateTransaction_ValidRequest_ReturnsOk() throws Exception {

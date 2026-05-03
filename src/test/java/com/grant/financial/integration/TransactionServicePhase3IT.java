@@ -28,7 +28,7 @@ public class TransactionServicePhase3IT {
     // Arrange
     String batchId = "BATCH-" + UUID.randomUUID();
     List<AccountRecord> records = new ArrayList<>();
-
+    
     AccountRecord r1 = new AccountRecord();
     r1.setAccountNo("ACC-IT-1");
     r1.setAmount(new BigDecimal("1000.00"));
@@ -48,15 +48,15 @@ public class TransactionServicePhase3IT {
     records.add(r2);
 
     transactionService.stageImport(records);
-
+    
     // Act
     int committedCount = transactionService.commitBatch(batchId);
-
+    
     // Assert
     assertEquals(2, committedCount);
     List<AccountRecord> activeRecords = accountRecordRepository.findByBatchIdAndStatus(batchId, 0);
     assertEquals(2, activeRecords.size());
-
+    
     // Verify balance calculation works with these committed records
     BigDecimal balance = transactionService.getBalance("ACC-IT-1");
     assertEquals(0, new BigDecimal("800.00").compareTo(balance));
@@ -74,12 +74,12 @@ public class TransactionServicePhase3IT {
     r1.setStatus(2);
     r1.setBatchId(batchId);
     r1.setTxId("IMP-RB");
-
+    
     transactionService.stageImport(List.of(r1));
-
+    
     // Act
     transactionService.rollbackBatch(batchId);
-
+    
     // Assert
     List<AccountRecord> staged = accountRecordRepository.findByBatchIdAndStatus(batchId, 2);
     assertTrue(staged.isEmpty());
@@ -98,7 +98,7 @@ public class TransactionServicePhase3IT {
     r1.setStatus(2);
     r1.setBatchId(batchId);
     r1.setTxId("IMP-UB-1");
-
+    
     transactionService.stageImport(List.of(r1));
 
     // Act & Assert (Should not throw exception, just log warning)
@@ -109,7 +109,6 @@ public class TransactionServicePhase3IT {
   @Test
   @Transactional
   void should_ThrowException_WhenNoStagingRecordsFound() {
-    assertThrows(
-        IllegalArgumentException.class, () -> transactionService.commitBatch("NON-EXISTENT-BATCH"));
+    assertThrows(IllegalArgumentException.class, () -> transactionService.commitBatch("NON-EXISTENT-BATCH"));
   }
 }

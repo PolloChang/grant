@@ -26,10 +26,17 @@ allowed-tools: ["file_reader", "file_writer", "terminal_executor"]
      - **啟動 `@SpringBootTest`** 驗證真實的 Spring 容器。
      - **BaseEntity 抽象類測試**：若需測試抽象的 `@MappedSuperclass`，請在 `src/test/java/` 內建立 Dummy Entity 進行驗證。
      - **歷史與審計驗證**：驗證 JPA Auditing (`@CreatedBy`) 與 Hibernate Envers (`_aud` 歷史表) 是否如期觸發。
-     - **併發與鎖定驗證**：確保 Optimistic Locking 能正確觸發 `OptimisticLockException` 並 Rollback。
+     - **併發與鎖定驗證**：確保 Optimistic Locking 能正確觸發 `OptimisticLockException` 與正確 Rollback。
      - **安全權限驗證**：使用 `@WithMockUser` 驗證 Spring Security 的 RBAC 邊界。
    - 命名規範：測試方法需具備高度描述性（例如 `should_RollbackTransaction_When_VersionMismatch()` ）。
-3. **產出報告** ：
+4. **JavaDoc 守護者模式 (Scheduled Task)** ：
+   - **掃描目標**：掃描 `src/main/java/` 中所有 public 類別、介面與方法。
+   - **補完標準**：
+     - 語言：**繁體中文**。
+     - 內容：必須包含 `@param`, `@return`, `@throws`（若有）。
+     - 深度：不僅描述「做什麼 (What)」，更要解釋「為什麼 (Why)」。
+   - **提交規範**：建立專屬分支 `docs/nightly-javadoc-update`，並在 PR 描述中列出補完的文件清單。
+5. **產出報告** ：
    - 測試若有失敗，立即更新 `docs/QA-REPORT.md`。
    - **[重要] 文件同步**：產出 `walkthrough.md` 或 `task.md` 後，必須主動將其內容同步至 `docs/project/` 目錄下。
 

@@ -79,10 +79,12 @@ allowed-tools: ["file_reader", "file_writer", "terminal_executor"]
 ### 5. Virtual Threads（Java 21）
 - [ ] 長時間 I/O 操作（大量資料匯入、Excel 解析）是否有機會包在 Virtual Thread 中執行？
 - [ ] `application.properties` 是否設定 `spring.threads.virtual.enabled=true`？
+- [ ] **Pinning 檢查**：檢查是否有在 `synchronized` 區塊內呼叫 I/O 或 DB 存取？應考慮改用 `ReentrantLock`。
 
 ### 6. 字串與物件建立
 - [ ] 頻繁呼叫的方法中是否有 `"TX-" + UUID.randomUUID().toString()` 這類可優化的模式？
 - [ ] 迴圈內是否有重複建立相同物件的情況？
+- [ ] **Pattern Cache**：Regex `Pattern` 物件是否被頻繁編譯？（應宣告為 `static final`）。
 
 ---
 

@@ -1,0 +1,60 @@
+--- src/test/java/com/grant/financial/service/ExcelProcessingServiceTest.java
++++ src/test/java/com/grant/financial/service/ExcelProcessingServiceTest.java
+@@ -6,19 +6,31 @@
+ import java.io.ByteArrayOutputStream;
+ import java.math.BigDecimal;
++import java.util.Collections;
+ import java.util.List;
+ import org.apache.poi.ss.usermodel.Row;
+ import org.apache.poi.ss.usermodel.Sheet;
+ import org.apache.poi.ss.usermodel.Workbook;
+ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+ import org.junit.jupiter.api.BeforeEach;
+ import org.junit.jupiter.api.Test;
++import org.junit.jupiter.api.extension.ExtendWith;
++import org.mockito.InjectMocks;
++import org.mockito.Mock;
++import org.mockito.junit.jupiter.MockitoExtension;
++import static org.mockito.Mockito.when;
++import static org.mockito.ArgumentMatchers.anyString;
+
++@ExtendWith(MockitoExtension.class)
+ public class ExcelProcessingServiceTest {
+
++  @Mock
++  private FinancialAccountService accountService;
++
++  @InjectMocks
+   private ExcelProcessingService excelProcessingService;
+
+   @BeforeEach
+   void setUp() {
+-    excelProcessingService = new ExcelProcessingService();
+   }
+
+@@ -55,7 +67,8 @@
+     String batchId = "B001";
++    when(accountService.getAccountsByUser("testuser")).thenReturn(Collections.emptyList());
+
+     // Act
+-    List<AccountRecord> records = excelProcessingService.parseExcel(bis, batchId);
++    List<AccountRecord> records = excelProcessingService.parseExcel(bis, batchId, "testuser");
+
+     // Assert
+@@ -91,7 +104,8 @@
+     ByteArrayInputStream bis = new ByteArrayInputStream(bos.toByteArray());
++    when(accountService.getAccountsByUser("testuser")).thenReturn(Collections.emptyList());
+
+     // Act
+-    List<AccountRecord> records = excelProcessingService.parseExcel(bis, "B002");
++    List<AccountRecord> records = excelProcessingService.parseExcel(bis, "B002", "testuser");
+
+     // Assert
+@@ -105,7 +119,7 @@
+     ByteArrayInputStream bis = new ByteArrayInputStream("Not an excel file".getBytes());
+
+     // Act & Assert
+-    assertThrows(RuntimeException.class, () -> excelProcessingService.parseExcel(bis, "B-ERR"));
++    assertThrows(RuntimeException.class, () -> excelProcessingService.parseExcel(bis, "B-ERR", "testuser"));
+   }
+ }

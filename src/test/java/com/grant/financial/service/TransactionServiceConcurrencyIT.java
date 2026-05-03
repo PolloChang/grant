@@ -26,6 +26,7 @@ import org.springframework.boot.test.context.SpringBootTest;
  * same account.
  */
 @SpringBootTest
+@org.springframework.test.context.ActiveProfiles("test")
 public class TransactionServiceConcurrencyIT {
 
   @Autowired private TransactionService transactionService;
