@@ -50,3 +50,8 @@ BUILD SUCCESSFUL
 2. Logged in as `admin` (Org Admin):
    - "Audit Trail" tab is hidden.
    - Direct access to `/api/v1/admin/export` returns 403 Forbidden.
+
+## 5. Post-Implementation Refinements
+- **Database Restoration**: Fixed a misconfiguration where integration tests were running against the development database. Restored default users (`admin`, `finance`, `user`) with the correct password hashes.
+- **Dynamic Account Mapping**: Refined the Excel export logic to dynamically look up and display `financial_account.account_name` instead of raw account numbers, improving readability for end-users.
+- **Cross-Controller Consistency**: Updated both Admin and User transaction controllers to support the new account name lookup logic.
