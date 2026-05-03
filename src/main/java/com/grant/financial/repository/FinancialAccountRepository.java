@@ -13,4 +13,7 @@ public interface FinancialAccountRepository extends JpaRepository<FinancialAccou
   Optional<FinancialAccount> findByUid(UUID uid);
 
   Optional<FinancialAccount> findByAccountNo(String accountNo);
+
+  @org.springframework.data.jpa.repository.Query("SELECT fa FROM FinancialAccount fa JOIN FETCH fa.user")
+  org.springframework.data.domain.Page<FinancialAccount> findAllWithUser(org.springframework.data.domain.Pageable pageable);
 }

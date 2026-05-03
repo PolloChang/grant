@@ -44,4 +44,10 @@ public class WebController {
         "availableRoles", List.of("ROLE_USER", "ROLE_FINANCE_ADMIN", "ROLE_ORG_ADMIN"));
     return "admin/users";
   }
+
+  @GetMapping("/admin/accounts")
+  @PreAuthorize("hasAnyRole('FINANCE_ADMIN', 'ORG_ADMIN')")
+  public String adminAccountPage() {
+    return "admin/accounts";
+  }
 }

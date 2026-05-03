@@ -229,6 +229,26 @@ public class TransactionService {
     return saved;
   }
 
+  @Transactional(readOnly = true)
+  public org.springframework.data.domain.Page<AccountRecord> getAllTransactions(
+      String accountNo, BigDecimal minAmount, org.springframework.data.domain.Pageable pageable) {
+    org.springframework.data.jpa.domain.Specification<AccountRecord> spec =
+        org.springframework.data.jpa.domain.Specification.where(null);
+
+    if (accountNo != null && !accountNo.isBlank()) {
+      spec =
+          spec.and(
+              (root, query, cb) ->
+                  cb.like(cb.lower(root.get("accountNo")), "%" + accountNo.toLowerCase() + "%"));
+    }
+
+    if (minAmount != null) {
+      spec = spec.and((root, query, cb) -> cb.ge(cb.abs(root.get("amount")), minAmount));
+    }
+
+    return accountRecordRepository.findAll(spec, pageable);
+  }
+
   /** Phase 3: Staging Import */
   @Transactional(rollbackFor = Exception.class)
   public String stageImport(List<AccountRecord> records) {

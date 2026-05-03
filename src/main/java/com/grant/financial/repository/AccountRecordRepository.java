@@ -13,7 +13,9 @@ import org.springframework.data.querydsl.QuerydslPredicateExecutor;
 import org.springframework.data.repository.query.Param;
 
 public interface AccountRecordRepository
-    extends JpaRepository<AccountRecord, Long>, QuerydslPredicateExecutor<AccountRecord> {
+    extends JpaRepository<AccountRecord, Long>,
+        QuerydslPredicateExecutor<AccountRecord>,
+        org.springframework.data.jpa.repository.JpaSpecificationExecutor<AccountRecord> {
 
   Optional<AccountRecord> findByUid(UUID uid);
 

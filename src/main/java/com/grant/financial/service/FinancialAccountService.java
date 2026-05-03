@@ -62,4 +62,9 @@ public class FinancialAccountService {
             .orElseThrow(() -> new RuntimeException("User not found: " + username));
     return !accountRepository.findByUser(user).isEmpty();
   }
+
+  @Transactional(readOnly = true)
+  public org.springframework.data.domain.Page<FinancialAccount> getAllAccounts(org.springframework.data.domain.Pageable pageable) {
+    return accountRepository.findAllWithUser(pageable);
+  }
 }
