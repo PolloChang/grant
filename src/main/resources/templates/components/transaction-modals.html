@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+    <div th:fragment="transaction-modals">
+        <!-- New Transaction Modal -->
+        <div id="transactionModal" class="modal-overlay">
+            <div class="modal-container">
+                <div class="modal-header">
+                    <h3 id="modalTitle">New Transaction</h3>
+                    <button class="close-modal" onclick="closeModal('transactionModal')">&times;</button>
+                </div>
+                <form id="transactionForm" class="login-form">
+                    <input type="hidden" id="transactionUid" name="uid">
+                    <input type="hidden" id="transactionType" value="deposit">
+                    <input type="hidden" id="transactionVersion">
+                    
+                    <div id="typeIndicator" class="mb-3 text-center">
+                        <span id="typeBadge" class="badge">Income</span>
+                    </div>
+                    
+                    <div id="reversalAlert" class="alert alert-warning" style="display: none; margin-bottom: 1rem; text-align: center; font-size: 0.875rem;">
+                        <i class="fas fa-exclamation-triangle"></i> This transaction has been reversed and cannot be modified.
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="amount">Amount</label>
+                        <input type="number" id="amount" name="amount" class="form-control" step="0.01" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="modalCurrency">Currency</label>
+                        <input type="text" id="modalCurrency" name="currency" class="form-control" readonly>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="description">Description</label>
+                        <textarea id="description" name="description" class="form-control" rows="3"></textarea>
+                    </div>
+                    
+                    <div id="modalErrorMessage" class="alert alert-error" style="display: none;"></div>
+                    
+                    <div class="metadata-section" id="editMetadata" style="display: none; border-top: 1px solid var(--border-color); margin-top: 1rem; padding-top: 1rem; font-size: 0.75rem; color: var(--text-muted); line-height: 1.4;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+                            <div><strong>Tx ID:</strong> <br><span id="metaTxId">-</span></div>
+                            <div><strong>Status:</strong> <br><span id="metaStatus">-</span></div>
+                            <div><strong>Batch ID:</strong> <br><span id="metaBatchId">-</span></div>
+                            <div><strong>Tx Date:</strong> <br><span id="metaTxDate">-</span></div>
+                            <div><strong>Created By:</strong> <br><span id="metaCreatedBy">-</span></div>
+                            <div><strong>Created Date:</strong> <br><span id="metaCreatedDate">-</span></div>
+                            <div><strong>Modified By:</strong> <br><span id="metaModifiedBy">-</span></div>
+                            <div><strong>Modified Date:</strong> <br><span id="metaModifiedDate">-</span></div>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="saveTransactionBtn" class="btn btn-primary btn-block" style="margin-top: 1rem;">Save Transaction</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Transfer Modal -->
+        <div id="transferModal" class="modal-overlay">
+            <div class="modal-container">
+                <div class="modal-header">
+                    <h3>Transfer Funds</h3>
+                    <button class="close-modal" onclick="closeModal('transferModal')">&times;</button>
+                </div>
+                <div id="transferTypeIndicator" class="mb-3 text-center">
+                    <span class="badge" style="background: rgba(59, 130, 246, 0.1); color: var(--primary-color); border: 1px solid rgba(59, 130, 246, 0.2);">Transfer</span>
+                </div>
+                <form id="transferForm" class="login-form">
+                    <div class="form-group">
+                        <label for="toAccount">To Account Number</label>
+                        <input type="text" id="toAccount" name="toAccount" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="transferAmount">Amount</label>
+                        <input type="number" id="transferAmount" name="amount" class="form-control" step="0.01" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="transferCurrency">Currency</label>
+                        <input type="text" id="transferCurrency" name="currency" class="form-control" readonly>
+                    </div>
+                    
+                    <div id="transferErrorMessage" class="alert alert-error" style="display: none;"></div>
+                    
+                    <button type="submit" class="btn btn-primary btn-block">Transfer</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Create Account Modal -->
+        <div id="accountModal" class="modal-overlay">
+            <div class="modal-container">
+                <div class="modal-header">
+                    <h3>Add New Account</h3>
+                    <button class="close-modal" onclick="closeModal('accountModal')">&times;</button>
+                </div>
+                <form id="accountForm" class="login-form">
+                    <div class="form-group">
+                        <label for="newAccountName">Account Name</label>
+                        <input type="text" id="newAccountName" name="accountName" class="form-control" placeholder="e.g. Savings" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="newCurrency">Currency</label>
+                        <select id="newCurrency" name="currency" class="form-control" required>
+                            <option value="TWD">TWD</option>
+                            <option value="USD">USD</option>
+                            <option value="JPY">JPY</option>
+                        </select>
+                    </div>
+                    
+                    <div id="accountErrorMessage" class="alert alert-error" style="display: none;"></div>
+                    
+                    <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Batch Import Confirmation Modal -->
+        <div id="batchImportModal" class="modal-overlay">
+            <div class="modal-container">
+                <div class="modal-header">
+                    <h3>Confirm Batch Import</h3>
+                    <button class="close-modal" onclick="closeModal('batchImportModal')">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-info" id="batchImportStatus">
+                        Processing...
+                    </div>
+                    <input type="hidden" id="currentBatchId">
+                    <p id="batchImportDetails" style="margin: 1rem 0; color: var(--text-main);">
+                        <!-- Dynamic details -->
+                    </p>
+                    <div id="batchWarnings" style="display: none; margin-bottom: 1rem;">
+                        <h4 style="color: var(--warning-color); font-size: 0.875rem;">Warnings:</h4>
+                        <ul id="warningList" style="color: var(--text-muted); font-size: 0.875rem; padding-left: 1.25rem;"></ul>
+                    </div>
+                </div>
+                <div class="modal-footer" style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                    <button class="btn btn-primary btn-block" onclick="commitBatch()">Commit All</button>
+                    <button class="btn btn-outline btn-block" onclick="cancelBatch()">Cancel & Rollback</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

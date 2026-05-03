@@ -1,6 +1,7 @@
 package com.grant.financial.service;
 
 import com.grant.financial.domain.entity.AccountRecord;
+import com.grant.financial.dto.AtomicUpdateRequest;
 import com.grant.financial.exception.InsufficientFundsException;
 import com.grant.financial.exception.TransactionReversalException;
 import com.grant.financial.repository.AccountRecordRepository;
@@ -9,6 +10,9 @@ import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,6 +27,19 @@ public class TransactionService {
   @Transactional(readOnly = true)
   public BigDecimal getBalance(String accountNo) {
     return accountRecordRepository.calculateBalance(accountNo);
+  }
+
+  /** 查詢帳戶明細 (分頁) */
+  @Transactional(readOnly = true)
+  public Page<AccountRecord> getTransactionsByAccount(String accountNo, Pageable pageable) {
+    return accountRecordRepository.findByAccountNo(accountNo, pageable);
+  }
+
+  @Transactional(readOnly = true)
+  public AccountRecord getTransaction(UUID uid) {
+    return accountRecordRepository
+        .findByUid(uid)
+        .orElseThrow(() -> new IllegalArgumentException("Record not found for uid: " + uid));
   }
 
   /** 存款 (新增正向紀錄) */
@@ -53,7 +70,9 @@ public class TransactionService {
       throw new IllegalArgumentException("Withdraw amount must be positive");
     }
 
-    BigDecimal currentBalance = getBalance(accountNo);
+    // 先取得行鎖（SELECT ... FOR UPDATE），再計算餘額，確保讀取至插入的原子性
+    accountRecordRepository.lockActiveRecordsByAccountNo(accountNo);
+    BigDecimal currentBalance = accountRecordRepository.calculateBalance(accountNo);
     if (currentBalance.compareTo(amount) < 0) {
       throw new InsufficientFundsException(
           "Account " + accountNo + " has insufficient funds for withdrawal");
@@ -78,7 +97,9 @@ public class TransactionService {
       throw new IllegalArgumentException("Transfer amount must be positive");
     }
 
-    BigDecimal currentBalance = getBalance(fromAccount);
+    // 先取得行鎖（SELECT ... FOR UPDATE），再計算餘額，確保讀取至插入的原子性
+    accountRecordRepository.lockActiveRecordsByAccountNo(fromAccount);
+    BigDecimal currentBalance = accountRecordRepository.calculateBalance(fromAccount);
     if (currentBalance.compareTo(amount) < 0) {
       throw new InsufficientFundsException(
           "Account " + fromAccount + " has insufficient funds for transfer");
@@ -146,5 +167,113 @@ public class TransactionService {
 
       log.info("Reversed record id {} for account {}", oldRecord.getId(), oldRecord.getAccountNo());
     }
+  }
+
+  /** 原子性修改紀錄 */
+  @Transactional(rollbackFor = Exception.class)
+  public AccountRecord updateTransaction(UUID uid, AtomicUpdateRequest request) {
+    AccountRecord oldRecord =
+        accountRecordRepository
+            .findByUid(uid)
+            .orElseThrow(() -> new IllegalArgumentException("Record not found for uid: " + uid));
+
+    if (!oldRecord.getVersion().equals(request.version())) {
+      throw new ObjectOptimisticLockingFailureException(AccountRecord.class, oldRecord.getId());
+    }
+
+    if (oldRecord.getStatus() != 0) {
+      throw new IllegalArgumentException("Only active records can be updated.");
+    }
+
+    List<AccountRecord> relatedRecords = accountRecordRepository.findByTxId(oldRecord.getTxId());
+    if (relatedRecords.size() > 2) {
+      throw new IllegalArgumentException("Cannot update complex split transactions directly.");
+    }
+
+    // 先沖銷原本的交易 (這會同時沖銷所有相關聯的紀錄)
+    reverseTransaction(oldRecord.getTxId());
+
+    String newTxId = (relatedRecords.size() > 1 ? "TRF-" : "TX-") + UUID.randomUUID().toString();
+    BigDecimal newAmount = request.amount();
+    if (oldRecord.getAmount().compareTo(BigDecimal.ZERO) < 0) {
+      newAmount = newAmount.negate();
+    }
+
+    // 建立新的主紀錄
+    AccountRecord newRecord = new AccountRecord();
+    newRecord.setAccountNo(oldRecord.getAccountNo());
+    newRecord.setAmount(newAmount);
+    newRecord.setCurrency(request.currency());
+    newRecord.setDescription(request.description());
+    newRecord.setTxId(newTxId);
+    newRecord.setStatus(0);
+    AccountRecord saved = accountRecordRepository.save(newRecord);
+
+    // 如果是轉帳，也要建立另一側的新紀錄
+    if (relatedRecords.size() == 2) {
+      AccountRecord otherOld =
+          relatedRecords.stream().filter(r -> !r.getUid().equals(uid)).findFirst().orElseThrow();
+
+      AccountRecord otherNew = new AccountRecord();
+      otherNew.setAccountNo(otherOld.getAccountNo());
+      otherNew.setAmount(newAmount.negate()); // 另一側金額相反
+      otherNew.setCurrency(request.currency());
+      // 保持原始描述或根據規則更新
+      otherNew.setDescription(otherOld.getDescription());
+      otherNew.setTxId(newTxId);
+      otherNew.setStatus(0);
+      accountRecordRepository.save(otherNew);
+    }
+
+    log.info("Updated transaction group {} with new txId {}", oldRecord.getTxId(), newTxId);
+    return saved;
+  }
+
+  /** Phase 3: Staging Import */
+  @Transactional(rollbackFor = Exception.class)
+  public String stageImport(List<AccountRecord> records) {
+    if (records == null || records.isEmpty()) return null;
+    String batchId = records.get(0).getBatchId();
+    accountRecordRepository.saveAll(records);
+    log.info("Staged {} records for batch {}", records.size(), batchId);
+    return batchId;
+  }
+
+  /** Phase 3: Atomic Commit */
+  @Transactional(rollbackFor = Exception.class)
+  public int commitBatch(String batchId) {
+    List<AccountRecord> stagingRecords = accountRecordRepository.findByBatchIdAndStatus(batchId, 2);
+    if (stagingRecords.isEmpty()) {
+      throw new IllegalArgumentException("No staging records found for batch: " + batchId);
+    }
+
+    // Verify balance of transfers if needed here
+    BigDecimal totalTransferBalance =
+        stagingRecords.stream()
+            .filter(r -> r.getDescription() != null && r.getDescription().contains("轉"))
+            .map(AccountRecord::getAmount)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+    if (totalTransferBalance.compareTo(BigDecimal.ZERO) != 0) {
+      log.error("Transfers in batch {} do not sum to 0. Diff: {}", batchId, totalTransferBalance);
+      throw new IllegalStateException("Linked transfers must sum to 0 within the batch");
+    }
+
+    int count = 0;
+    for (AccountRecord record : stagingRecords) {
+      record.setStatus(0); // Mark Active
+      count++;
+    }
+    accountRecordRepository.saveAll(stagingRecords);
+    log.info("Committed batch {}: {} records activated", batchId, count);
+    return count;
+  }
+
+  /** Phase 3: Rollback Batch */
+  @Transactional(rollbackFor = Exception.class)
+  public void rollbackBatch(String batchId) {
+    List<AccountRecord> stagingRecords = accountRecordRepository.findByBatchIdAndStatus(batchId, 2);
+    accountRecordRepository.deleteAll(stagingRecords);
+    log.info("Rolled back batch {}: deleted {} staging records", batchId, stagingRecords.size());
   }
 }

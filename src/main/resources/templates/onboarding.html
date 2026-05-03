@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <title>Welcome - Get Started</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="login-body">
+    <div class="glass-container">
+        <div class="login-header">
+            <h1>Welcome to Grant Financial</h1>
+            <p>Let's set up your first account to get started.</p>
+        </div>
+        
+        <form id="onboardingForm" class="login-form">
+            <div class="form-group">
+                <label for="accountName">Account Name</label>
+                <input type="text" id="accountName" name="accountName" class="form-control" placeholder="e.g. My Wallet, Bank Account" required autofocus>
+            </div>
+            
+            <div class="form-group">
+                <label for="currency">Base Currency</label>
+                <select id="currency" name="currency" class="form-control" required>
+                    <option value="TWD">TWD - Taiwan Dollar</option>
+                    <option value="USD">USD - US Dollar</option>
+                    <option value="JPY">JPY - Japanese Yen</option>
+                    <option value="EUR">EUR - Euro</option>
+                </select>
+            </div>
+            
+            <div id="errorMessage" class="alert alert-error" style="display: none; margin-bottom: 1rem;"></div>
+            
+            <button type="submit" class="btn btn-primary btn-block">Create My First Account</button>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById('onboardingForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const accountName = document.getElementById('accountName').value;
+            const currency = document.getElementById('currency').value;
+            const errorMessage = document.getElementById('errorMessage');
+            const csrfToken = document.querySelector('meta[name="_csrf"]').getAttribute('content');
+            const csrfHeader = document.querySelector('meta[name="_csrf_header"]').getAttribute('content');
+            
+            try {
+                const response = await fetch('/api/v1/user/accounts', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        [csrfHeader]: csrfToken
+                    },
+                    body: JSON.stringify({ accountName, currency })
+                });
+                
+                if (response.ok) {
+                    window.location.href = '/';
+                } else {
+                    errorMessage.textContent = 'Failed to create account. Please check your inputs.';
+                    errorMessage.style.display = 'block';
+                }
+            } catch (error) {
+                errorMessage.textContent = 'An error occurred. Please try again.';
+                errorMessage.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>
