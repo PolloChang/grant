@@ -40,3 +40,4 @@ logs/
 *.log.*
 .aider*
 grant
+codeql-*

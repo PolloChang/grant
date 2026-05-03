@@ -6,7 +6,9 @@
         <div id="transactionModal" class="modal-overlay">
             <div class="modal-container">
                 <div class="modal-header">
-                    <h3 id="modalTitle">New Transaction</h3>
+                    <h3 id="modalTitle" style="display: flex; align-items: center; gap: 0.75rem;">
+                        <i data-lucide="circle-dollar-sign" style="color: var(--success-color);"></i> New Transaction
+                    </h3>
                     <button class="close-modal" onclick="closeModal('transactionModal')">&times;</button>
                 </div>
                 <form id="transactionForm" class="login-form">
@@ -18,8 +20,8 @@
                         <span id="typeBadge" class="badge">Income</span>
                     </div>
                     
-                    <div id="reversalAlert" class="alert alert-warning" style="display: none; margin-bottom: 1rem; text-align: center; font-size: 0.875rem;">
-                        <i class="fas fa-exclamation-triangle"></i> This transaction has been reversed and cannot be modified.
+                    <div id="reversalAlert" class="alert alert-error" style="display: none; margin-bottom: 1.5rem; text-align: center; font-size: 0.875rem; border-color: rgba(239, 68, 68, 0.4);">
+                        <i data-lucide="alert-triangle" style="width: 16px; height: 16px; vertical-align: text-bottom; margin-right: 0.25rem;"></i> This transaction has been reversed and cannot be modified.
                     </div>
                     
                     <div class="form-group">
@@ -61,7 +63,9 @@
         <div id="transferModal" class="modal-overlay">
             <div class="modal-container">
                 <div class="modal-header">
-                    <h3>Transfer Funds</h3>
+                    <h3 style="display: flex; align-items: center; gap: 0.75rem;">
+                        <i data-lucide="arrow-right-left" style="color: #60a5fa;"></i> Transfer Funds
+                    </h3>
                     <button class="close-modal" onclick="closeModal('transferModal')">&times;</button>
                 </div>
                 <div id="transferTypeIndicator" class="mb-3 text-center">
@@ -94,7 +98,9 @@
         <div id="accountModal" class="modal-overlay">
             <div class="modal-container">
                 <div class="modal-header">
-                    <h3>Add New Account</h3>
+                    <h3 style="display: flex; align-items: center; gap: 0.75rem;">
+                        <i data-lucide="plus-circle" style="color: var(--success-color);"></i> Add New Account
+                    </h3>
                     <button class="close-modal" onclick="closeModal('accountModal')">&times;</button>
                 </div>
                 <form id="accountForm" class="login-form">
@@ -123,7 +129,9 @@
         <div id="batchImportModal" class="modal-overlay">
             <div class="modal-container">
                 <div class="modal-header">
-                    <h3>Confirm Batch Import</h3>
+                    <h3 style="display: flex; align-items: center; gap: 0.75rem;">
+                        <i data-lucide="file-check" style="color: #34d399;"></i> Confirm Batch Import
+                    </h3>
                     <button class="close-modal" onclick="closeModal('batchImportModal')">&times;</button>
                 </div>
                 <div class="modal-body">

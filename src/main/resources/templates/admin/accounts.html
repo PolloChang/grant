@@ -7,26 +7,27 @@
     <meta name="_csrf" th:content="${_csrf.token}"/>
     <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
     <title>Organization Account Management - Grant Financial</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
     <style>
         .admin-container {
-            max-width: 1200px;
+            max-width: 1280px;
             margin: 2rem auto;
-            padding: 0 1.5rem;
+            padding: 0 2rem;
         }
         .page-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 2rem;
+            margin-bottom: 2.5rem;
         }
         .page-header h1 {
-            font-size: 1.75rem;
-            background: linear-gradient(to right, #60a5fa, #34d399);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            font-size: 2rem;
+            font-weight: 700;
+            color: white;
+            letter-spacing: -0.02em;
         }
         .tabs-container {
             display: flex;
@@ -147,7 +148,9 @@
     <nav class="navbar">
         <div class="nav-brand">Grant Financial</div>
         <div class="nav-user">
-            <a th:href="@{/}" class="btn btn-sm btn-outline" style="margin-right:0.5rem;">← Dashboard</a>
+            <a th:href="@{/}" class="btn btn-sm btn-outline" style="margin-right:0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                <i data-lucide="arrow-left" style="width: 16px; height: 16px;"></i> Dashboard
+            </a>
             <span class="user-greeting">Hello, <span sec:authentication="name">User</span></span>
             <span class="status-badge status-active" style="margin-left:0.5rem;" sec:authentication="principal.authorities">ROLE_ADMIN</span>
             <form th:action="@{/logout}" method="post" class="inline-form" style="margin-left:0.75rem;">
@@ -260,5 +263,8 @@
     <div th:replace="~{components/transaction-modals :: transaction-modals}"></div>
 
     <script th:src="@{/js/admin-accounts.js}"></script>
+    <script>
+        lucide.createIcons();
+    </script>
 </body>
 </html>

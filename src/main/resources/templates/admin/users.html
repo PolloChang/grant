@@ -7,58 +7,60 @@
     <meta name="_csrf" th:content="${_csrf.token}"/>
     <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
     <title>User Management - Grant Financial</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script src="https://unpkg.com/lucide@latest"></script>
     <style>
         .admin-container {
-            max-width: 1200px;
+            max-width: 1280px;
             margin: 2rem auto;
-            padding: 0 1.5rem;
+            padding: 0 2rem;
         }
         .page-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 2rem;
+            margin-bottom: 2.5rem;
         }
         .page-header h1 {
-            font-size: 1.75rem;
-            background: linear-gradient(to right, #818cf8, #34d399);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            font-size: 2rem;
+            font-weight: 700;
+            color: white;
+            letter-spacing: -0.02em;
         }
         .users-table-wrapper {
-            background: rgba(30, 41, 59, 0.7);
+            background: var(--bg-card);
             backdrop-filter: blur(12px);
-            border: 1px solid rgba(255,255,255,0.1);
+            border: 1px solid var(--border-color);
             border-radius: 1rem;
             overflow: hidden;
-            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.4);
         }
         .users-table {
             width: 100%;
             border-collapse: collapse;
         }
         .users-table thead tr {
-            background: rgba(79, 70, 229, 0.2);
+            background: rgba(148, 163, 184, 0.05);
         }
         .users-table th {
-            padding: 1rem 1.25rem;
+            padding: 1.25rem 1.5rem;
             text-align: left;
             font-size: 0.75rem;
             font-weight: 600;
             text-transform: uppercase;
             letter-spacing: 0.05em;
-            color: #94a3b8;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border-color);
         }
         .users-table td {
-            padding: 1rem 1.25rem;
-            border-top: 1px solid rgba(255,255,255,0.06);
-            font-size: 0.875rem;
-            color: #e2e8f0;
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.9rem;
+            color: var(--text-main);
         }
         .users-table tbody tr:hover {
-            background: rgba(79, 70, 229, 0.07);
+            background: rgba(255, 255, 255, 0.02);
             transition: background 0.15s;
         }
         .role-badge {
@@ -130,26 +132,29 @@
     </style>
 </head>
 <body>
-    <nav class="navbar">
-        <div class="nav-brand">Grant Financial</div>
-        <div class="nav-user">
-            <a th:href="@{/}" class="btn btn-sm btn-outline" style="margin-right:0.5rem;">← Dashboard</a>
-            <span class="user-greeting">Hello, <span sec:authentication="name">User</span></span>
-            <span class="role-badge role-org" style="margin-left:0.5rem;">ORG ADMIN</span>
-            <form th:action="@{/logout}" method="post" class="inline-form" style="margin-left:0.75rem;">
-                <button type="submit" class="btn btn-sm btn-outline">Logout</button>
-            </form>
-        </div>
-    </nav>
+<nav class="navbar">
+    <div class="nav-brand">Grant Financial</div>
+    <div class="nav-user">
+        <a th:href="@{/}" class="btn btn-sm btn-outline" style="margin-right:0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+            <i data-lucide="arrow-left" style="width: 16px; height: 16px;"></i> Dashboard
+        </a>
+        <span class="user-greeting">Hello, <span sec:authentication="name">User</span></span>
+        <span class="badge" style="margin-left:0.5rem;">ORG ADMIN</span>
+        <form th:action="@{/logout}" method="post" class="inline-form" style="margin-left:0.75rem;">
+            <button type="submit" class="btn btn-sm btn-outline">Logout</button>
+        </form>
+    </div>
+</nav>
 
-    <main class="admin-container">
-        <div class="page-header">
-            <div>
-                <h1>User Management</h1>
-                <p style="color:#94a3b8; margin-top:0.25rem; font-size:0.9rem;">Manage system users and their roles.</p>
-            </div>
-            <button class="btn btn-primary" onclick="openCreateModal()">+ Add User</button>
+<main class="admin-container">
+    <header class="page-header">
+        <div>
+            <h1>User Management</h1>
         </div>
+        <button class="btn btn-primary" onclick="openModal('createModal')" style="display: flex; align-items: center; gap: 0.5rem;">
+            <i data-lucide="user-plus" style="width: 18px; height: 18px;"></i> Create User
+        </button>
+    </header>
 
         <div class="users-table-wrapper">
             <table class="users-table" id="usersTable">
@@ -173,7 +178,9 @@
     <!-- Create User Modal -->
     <div class="modal-overlay" id="createModal">
         <div class="modal-box">
-            <h3>➕ Add New User</h3>
+            <h3 style="display: flex; align-items: center; gap: 0.75rem;">
+                <i data-lucide="user-plus" style="color: var(--success-color);"></i> Add New User
+            </h3>
             <div class="modal-field">
                 <label for="newUsername">Username</label>
                 <input type="text" id="newUsername" placeholder="e.g. john.doe" autocomplete="off">
@@ -202,7 +209,9 @@
     <!-- Edit User Modal -->
     <div class="modal-overlay" id="editModal">
         <div class="modal-box">
-            <h3>✏️ Edit User</h3>
+            <h3 style="display: flex; align-items: center; gap: 0.75rem;">
+                <i data-lucide="user-cog" style="color: #818cf8;"></i> Edit User
+            </h3>
             <input type="hidden" id="editUid">
             <input type="hidden" id="editVersion">
             <div class="modal-field">
@@ -246,10 +255,12 @@
         </div>
     </div>
 
-    <!-- Disable Confirm Modal -->
+    <!-- Disable User Modal -->
     <div class="modal-overlay" id="disableModal">
         <div class="modal-box">
-            <h3>⚠️ Disable User</h3>
+            <h3 style="display: flex; align-items: center; gap: 0.75rem;">
+                <i data-lucide="user-minus" style="color: var(--error-color);"></i> Disable User
+            </h3>
             <input type="hidden" id="disableUid">
             <input type="hidden" id="disableVersion">
             <p style="color:#94a3b8; margin-bottom:1rem; font-size:0.9rem;">
