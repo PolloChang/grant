@@ -9,17 +9,29 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
+/** 類別說明。 */
 @Controller
 @RequiredArgsConstructor
 public class WebController {
 
   private final FinancialAccountService accountService;
 
+  /**
+   * 方法說明。
+   *
+   * @return 傳回 String
+   */
   @GetMapping("/login")
   public String login() {
     return "login";
   }
 
+  /**
+   * 方法說明。
+   *
+   * @param principal 參數 principal
+   * @return 傳回 String
+   */
   @GetMapping("/")
   public String dashboard(Principal principal) {
     if (principal != null && !accountService.hasAccounts(principal.getName())) {
@@ -28,6 +40,12 @@ public class WebController {
     return "dashboard";
   }
 
+  /**
+   * 方法說明。
+   *
+   * @param principal 參數 principal
+   * @return 傳回 String
+   */
   @GetMapping("/onboarding")
   public String onboarding(Principal principal) {
     if (principal != null && accountService.hasAccounts(principal.getName())) {
@@ -45,6 +63,11 @@ public class WebController {
     return "admin/users";
   }
 
+  /**
+   * 方法說明。
+   *
+   * @return 傳回 String
+   */
   @GetMapping("/admin/accounts")
   @PreAuthorize("hasAnyRole('FINANCE_ADMIN', 'ORG_ADMIN')")
   public String adminAccountPage() {

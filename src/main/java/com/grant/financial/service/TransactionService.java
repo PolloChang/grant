@@ -16,6 +16,7 @@ import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/** 類別說明。 */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -35,6 +36,12 @@ public class TransactionService {
     return accountRecordRepository.findByAccountNo(accountNo, pageable);
   }
 
+  /**
+   * 方法說明。
+   *
+   * @param uid 參數 uid
+   * @return 傳回 AccountRecord
+   */
   @Transactional(readOnly = true)
   public AccountRecord getTransaction(UUID uid) {
     return accountRecordRepository
@@ -229,6 +236,14 @@ public class TransactionService {
     return saved;
   }
 
+  /**
+   * 方法說明。
+   *
+   * @param accountNo 參數 accountNo
+   * @param minAmount 參數 minAmount
+   * @param pageable 參數 pageable
+   * @return 傳回 org.springframework.data.domain.Page<AccountRecord>
+   */
   @Transactional(readOnly = true)
   public org.springframework.data.domain.Page<AccountRecord> getAllTransactions(
       String accountNo, BigDecimal minAmount, org.springframework.data.domain.Pageable pageable) {
@@ -298,6 +313,13 @@ public class TransactionService {
     log.info("Rolled back batch {}: deleted {} staging records", batchId, stagingRecords.size());
   }
 
+  /**
+   * 方法說明。
+   *
+   * @param accountNo 參數 accountNo
+   * @param minAmount 參數 minAmount
+   * @return 傳回 List<AccountRecord>
+   */
   @Transactional(readOnly = true)
   public List<AccountRecord> getAllTransactionsList(String accountNo, BigDecimal minAmount) {
     org.springframework.data.jpa.domain.Specification<AccountRecord> spec =
@@ -317,6 +339,14 @@ public class TransactionService {
     return accountRecordRepository.findAll(spec);
   }
 
+  /**
+   * 方法說明。
+   *
+   * @param accountNo 參數 accountNo
+   * @param startDate 參數 startDate
+   * @param endDate 參數 endDate
+   * @return 傳回 com.grant.financial.dto.StatisticsResponse
+   */
   @Transactional(readOnly = true)
   public com.grant.financial.dto.StatisticsResponse getStatistics(
       String accountNo, java.time.LocalDateTime startDate, java.time.LocalDateTime endDate) {

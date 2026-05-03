@@ -20,6 +20,7 @@ import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.stereotype.Service;
 
+/** 類別說明。 */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -27,6 +28,14 @@ public class ExcelProcessingService {
 
   private final FinancialAccountService accountService;
 
+  /**
+   * 方法說明。
+   *
+   * @param is 參數 is
+   * @param batchId 參數 batchId
+   * @param username 參數 username
+   * @return 傳回 List<AccountRecord>
+   */
   public List<AccountRecord> parseExcel(InputStream is, String batchId, String username) {
     List<FinancialAccount> userAccounts = accountService.getAccountsByUser(username);
     Map<String, String> accountNameToNoMap =
@@ -137,6 +146,13 @@ public class ExcelProcessingService {
     }
   }
 
+  /**
+   * 方法說明。
+   *
+   * @param records 參數 records
+   * @param accountNames 參數 accountNames
+   * @return 傳回 byte[]
+   */
   public byte[] exportExcel(
       List<AccountRecord> records, java.util.Map<String, String> accountNames) {
     try (Workbook workbook = new XSSFWorkbook()) {
