@@ -45,14 +45,15 @@ public interface AccountRecordRepository
       nativeQuery = true)
   List<AccountRecord> lockActiveRecordsByAccountNo(@Param("accountNo") String accountNo);
 
-  @Query("SELECT new com.grant.financial.dto.StatisticsResponse(" +
-         "COALESCE(SUM(CASE WHEN ar.amount > 0 THEN ar.amount ELSE 0 END), 0), " +
-         "COALESCE(SUM(CASE WHEN ar.amount < 0 THEN ABS(ar.amount) ELSE 0 END), 0)) " +
-         "FROM AccountRecord ar " +
-         "WHERE ar.status = 0 " +
-         "AND (:accountNo IS NULL OR ar.accountNo = :accountNo) " +
-         "AND (cast(:startDate as java.time.LocalDateTime) IS NULL OR ar.transactionDate >= :startDate) " +
-         "AND (cast(:endDate as java.time.LocalDateTime) IS NULL OR ar.transactionDate <= :endDate)")
+  @Query(
+      "SELECT new com.grant.financial.dto.StatisticsResponse("
+          + "COALESCE(SUM(CASE WHEN ar.amount > 0 THEN ar.amount ELSE 0 END), 0), "
+          + "COALESCE(SUM(CASE WHEN ar.amount < 0 THEN ABS(ar.amount) ELSE 0 END), 0)) "
+          + "FROM AccountRecord ar "
+          + "WHERE ar.status = 0 "
+          + "AND (:accountNo IS NULL OR ar.accountNo = :accountNo) "
+          + "AND (cast(:startDate as java.time.LocalDateTime) IS NULL OR ar.transactionDate >= :startDate) "
+          + "AND (cast(:endDate as java.time.LocalDateTime) IS NULL OR ar.transactionDate <= :endDate)")
   com.grant.financial.dto.StatisticsResponse calculateStatistics(
       @Param("accountNo") String accountNo,
       @Param("startDate") java.time.LocalDateTime startDate,

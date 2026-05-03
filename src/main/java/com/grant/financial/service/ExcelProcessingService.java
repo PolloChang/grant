@@ -137,7 +137,8 @@ public class ExcelProcessingService {
     }
   }
 
-  public byte[] exportExcel(List<AccountRecord> records, java.util.Map<String, String> accountNames) {
+  public byte[] exportExcel(
+      List<AccountRecord> records, java.util.Map<String, String> accountNames) {
     try (Workbook workbook = new XSSFWorkbook()) {
       Sheet sheet = workbook.createSheet("Transactions");
       Row header = sheet.createRow(0);

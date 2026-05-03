@@ -308,4 +308,61 @@ public class TransactionControllerTest {
             org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
                 .bytes("excel-data".getBytes()));
   }
+
+  @Test
+  @WithMockUser
+  void getStatistics_ReturnsOk() throws Exception {
+    com.grant.financial.dto.StatisticsResponse response =
+        new com.grant.financial.dto.StatisticsResponse(
+            new BigDecimal("1000.00"), new BigDecimal("500.00"));
+
+    when(transactionService.getStatistics(eq("ACC-123"), any(), any())).thenReturn(response);
+
+    mockMvc
+        .perform(
+            org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(
+                    "/api/v1/accounts/ACC-123/statistics")
+                .param("startDate", "2026-05-01T00:00:00")
+                .param("endDate", "2026-05-07T23:59:59"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.totalIncome").value(1000.00))
+        .andExpect(jsonPath("$.totalExpense").value(500.00));
+  }
+
+  @Test
+  @WithMockUser
+  void withdraw_InsufficientFunds_ReturnsBadRequest() throws Exception {
+    com.grant.financial.dto.WithdrawRequest request =
+        new com.grant.financial.dto.WithdrawRequest(new BigDecimal("2000.00"), "USD", "Withdrawal");
+
+    when(transactionService.withdraw(any(), any(), any(), any()))
+        .thenThrow(
+            new com.grant.financial.exception.InsufficientFundsException("Insufficient funds"));
+
+    mockMvc
+        .perform(
+            org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post(
+                    "/api/v1/transactions/ACC-123/withdraw")
+                .with(csrf())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.error").value("Insufficient Funds"));
+  }
+
+  @Test
+  @WithMockUser
+  void withdraw_NegativeAmount_ReturnsBadRequest() throws Exception {
+    // We send a negative amount in the JSON, which should fail @Positive validation
+    String json = "{\"amount\": -100.00, \"currency\": \"USD\", \"description\": \"Withdraw\"}";
+
+    mockMvc
+        .perform(
+            org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post(
+                    "/api/v1/transactions/ACC-123/withdraw")
+                .with(csrf())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json))
+        .andExpect(status().isBadRequest());
+  }
 }

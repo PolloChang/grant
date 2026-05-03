@@ -68,8 +68,14 @@ public class AdminAccountController {
   @PreAuthorize("hasRole('FINANCE_ADMIN')")
   public ResponseEntity<com.grant.financial.dto.StatisticsResponse> getGlobalStatistics(
       @org.springframework.web.bind.annotation.RequestParam(required = false) String accountNo,
-      @org.springframework.web.bind.annotation.RequestParam(required = false) @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE_TIME) java.time.LocalDateTime startDate,
-      @org.springframework.web.bind.annotation.RequestParam(required = false) @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE_TIME) java.time.LocalDateTime endDate) {
+      @org.springframework.web.bind.annotation.RequestParam(required = false)
+          @org.springframework.format.annotation.DateTimeFormat(
+              iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE_TIME)
+          java.time.LocalDateTime startDate,
+      @org.springframework.web.bind.annotation.RequestParam(required = false)
+          @org.springframework.format.annotation.DateTimeFormat(
+              iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE_TIME)
+          java.time.LocalDateTime endDate) {
     return ResponseEntity.ok(transactionService.getStatistics(accountNo, startDate, endDate));
   }
 

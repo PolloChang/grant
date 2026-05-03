@@ -347,4 +347,25 @@ public class TransactionServiceTest {
     // The @Transactional will rollback the whole thing, but we can verify it doesn't process r2.
     verify(accountRecordRepository, org.mockito.Mockito.atMost(2)).save(any(AccountRecord.class));
   }
+
+  @Test
+  void should_ReturnStatistics_When_StatisticsAreRequested() {
+    String accountNo = "ACC123";
+    java.time.LocalDateTime start = java.time.LocalDateTime.now().minusDays(7);
+    java.time.LocalDateTime end = java.time.LocalDateTime.now();
+
+    com.grant.financial.dto.StatisticsResponse statsResult =
+        new com.grant.financial.dto.StatisticsResponse(
+            new BigDecimal("1000.00"), new BigDecimal("500.00"));
+    when(accountRecordRepository.calculateStatistics(accountNo, start, end))
+        .thenReturn(statsResult);
+
+    com.grant.financial.dto.StatisticsResponse response =
+        transactionService.getStatistics(accountNo, start, end);
+
+    assertNotNull(response);
+    assertEquals(new BigDecimal("1000.00"), response.totalIncome());
+    assertEquals(new BigDecimal("500.00"), response.totalExpense());
+    verify(accountRecordRepository, times(1)).calculateStatistics(accountNo, start, end);
+  }
 }
