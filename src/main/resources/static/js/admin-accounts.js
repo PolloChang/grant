@@ -157,7 +157,20 @@ function renderPagination(containerId, data, loadFn) {
     container.innerHTML = html;
 }
 
-// Search debouncing (dummy for now as API doesn't support filters yet)
+// Export functionality
+async function exportTransactions() {
+    const accountNo = document.getElementById('filterAccountNo').value;
+    const minAmount = document.getElementById('filterMinAmount').value;
+    
+    let url = '/api/v1/admin/export?';
+    if (accountNo) url += `accountNo=${encodeURIComponent(accountNo)}&`;
+    if (minAmount) url += `minAmount=${encodeURIComponent(minAmount)}&`;
+    
+    // Trigger download
+    window.location.href = url;
+}
+
+// Search debouncing
 let searchTimeout;
 function debounceSearch() {
     clearTimeout(searchTimeout);

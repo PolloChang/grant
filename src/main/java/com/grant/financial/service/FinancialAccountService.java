@@ -64,7 +64,16 @@ public class FinancialAccountService {
   }
 
   @Transactional(readOnly = true)
-  public org.springframework.data.domain.Page<FinancialAccount> getAllAccounts(org.springframework.data.domain.Pageable pageable) {
+  public org.springframework.data.domain.Page<FinancialAccount> getAllAccounts(
+      org.springframework.data.domain.Pageable pageable) {
     return accountRepository.findAllWithUser(pageable);
+  }
+
+  @Transactional(readOnly = true)
+  public java.util.Map<String, String> getAccountNoToNameMap() {
+    return accountRepository.findAll().stream()
+        .collect(
+            java.util.stream.Collectors.toMap(
+                FinancialAccount::getAccountNo, FinancialAccount::getAccountName, (a, b) -> a));
   }
 }

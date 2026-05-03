@@ -165,7 +165,7 @@
 
         <div class="tabs-container">
             <button class="tab-btn active" onclick="switchTab('accounts')">All Accounts</button>
-            <button class="tab-btn" onclick="switchTab('transactions')">Audit Trail (All Transactions)</button>
+            <button sec:authorize="hasRole('FINANCE_ADMIN')" class="tab-btn" onclick="switchTab('transactions')">Audit Trail (All Transactions)</button>
         </div>
 
         <!-- Accounts Tab -->
@@ -190,7 +190,7 @@
         </div>
 
         <!-- Transactions Tab -->
-        <div id="transactionsTab" class="tab-content">
+        <div id="transactionsTab" class="tab-content" sec:authorize="hasRole('FINANCE_ADMIN')">
             <div class="filters-container">
                 <div class="filter-group">
                     <label>Account No</label>
@@ -199,6 +199,13 @@
                 <div class="filter-group">
                     <label>Min Amount</label>
                     <input type="number" id="filterMinAmount" placeholder="0.00" oninput="debounceSearch()">
+                </div>
+                <div class="filter-group" style="margin-left: auto; justify-content: flex-end;">
+                    <label>&nbsp;</label>
+                    <button class="btn btn-outline" onclick="exportTransactions()" style="background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.3); color: #34d399; display: flex; align-items: center; gap: 0.5rem; height: 38px;">
+                        <svg style="width:18px; height:18px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        Export to Excel
+                    </button>
                 </div>
             </div>
             <div class="data-table-wrapper">

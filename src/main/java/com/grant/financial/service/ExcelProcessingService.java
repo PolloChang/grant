@@ -137,26 +137,68 @@ public class ExcelProcessingService {
     }
   }
 
-  public byte[] exportExcel(List<AccountRecord> records) {
+  public byte[] exportExcel(List<AccountRecord> records, java.util.Map<String, String> accountNames) {
     try (Workbook workbook = new XSSFWorkbook()) {
       Sheet sheet = workbook.createSheet("Transactions");
       Row header = sheet.createRow(0);
-      header.createCell(0).setCellValue("Account");
-      header.createCell(1).setCellValue("Currency");
-      header.createCell(2).setCellValue("Amount");
-      header.createCell(3).setCellValue("Description");
-      header.createCell(4).setCellValue("Date");
+      String[] headers = {
+        "帳戶", "幣種", "記錄類型", "主類別", "子類別", "金額", "手續費", "折扣", "名稱", "商家", "日期", "時間", "專案", "描述",
+        "標籤", "對象"
+      };
+
+      for (int i = 0; i < headers.length; i++) {
+        header.createCell(i).setCellValue(headers[i]);
+      }
 
       int rowNum = 1;
       for (AccountRecord record : records) {
         Row row = sheet.createRow(rowNum++);
-        row.createCell(0).setCellValue(record.getAccountNo());
+        String accountNo = record.getAccountNo();
+        String accountDisplayName = accountNames.getOrDefault(accountNo, accountNo);
+        row.createCell(0).setCellValue(accountDisplayName);
         row.createCell(1).setCellValue(record.getCurrency());
-        row.createCell(2).setCellValue(record.getAmount().doubleValue());
-        row.createCell(3).setCellValue(record.getDescription());
-        row.createCell(4)
+
+        // Infer type
+        String type = record.getAmount().compareTo(BigDecimal.ZERO) >= 0 ? "收入" : "支出";
+        if (record.getTxId() != null && record.getTxId().startsWith("TRF-")) {
+          type = record.getAmount().compareTo(BigDecimal.ZERO) >= 0 ? "轉入" : "轉出";
+        }
+        row.createCell(2).setCellValue(type);
+
+        row.createCell(3).setCellValue("未分類"); // Main Category
+        row.createCell(4).setCellValue("一般"); // Sub Category
+        row.createCell(5).setCellValue(record.getAmount().doubleValue());
+        row.createCell(6).setCellValue(0); // Fee
+        row.createCell(7).setCellValue(0); // Discount
+
+        // Try to parse name from description (Format: Name [Type])
+        String desc = record.getDescription() != null ? record.getDescription() : "";
+        String name = desc;
+        if (desc.contains(" [") && desc.endsWith("]")) {
+          name = desc.substring(0, desc.lastIndexOf(" ["));
+        }
+        row.createCell(8).setCellValue(name);
+
+        row.createCell(9).setCellValue(""); // Merchant
+        row.createCell(10)
             .setCellValue(
-                record.getTransactionDate() != null ? record.getTransactionDate().toString() : "");
+                record.getTransactionDate() != null
+                    ? record.getTransactionDate().format(DateTimeFormatter.ofPattern("yyyy/MM/dd"))
+                    : "");
+        row.createCell(11)
+            .setCellValue(
+                record.getTransactionDate() != null
+                    ? record.getTransactionDate().format(DateTimeFormatter.ofPattern("HH:mm"))
+                    : "");
+        row.createCell(12).setCellValue(""); // Project
+        row.createCell(13).setCellValue(desc); // Description
+        row.createCell(14).setCellValue(""); // Tags
+        row.createCell(15).setCellValue(""); // Person
+      }
+
+      // Auto-size columns for better readability
+      for (int i = 0; i < headers.length; i++) {
+        sheet.autoSizeColumn(i);
       }
 
       java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();

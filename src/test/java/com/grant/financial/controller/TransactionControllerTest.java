@@ -33,6 +33,7 @@ public class TransactionControllerTest {
   @MockitoBean private TransactionService transactionService;
 
   @MockitoBean private com.grant.financial.service.ExcelProcessingService excelProcessingService;
+  @MockitoBean private com.grant.financial.service.FinancialAccountService accountService;
 
   @Test
   @WithMockUser
@@ -291,7 +292,8 @@ public class TransactionControllerTest {
     org.springframework.data.domain.Page<AccountRecord> page =
         new org.springframework.data.domain.PageImpl<>(java.util.Collections.emptyList());
     when(transactionService.getTransactionsByAccount(eq("ACC-123"), any())).thenReturn(page);
-    when(excelProcessingService.exportExcel(any())).thenReturn("excel-data".getBytes());
+    when(accountService.getAccountNoToNameMap()).thenReturn(java.util.Collections.emptyMap());
+    when(excelProcessingService.exportExcel(any(), any())).thenReturn("excel-data".getBytes());
 
     mockMvc
         .perform(

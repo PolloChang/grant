@@ -13,6 +13,7 @@ import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
 @EnableWebSecurity
+@org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity
 public class SecurityConfig {
 
   @Bean
@@ -23,6 +24,8 @@ public class SecurityConfig {
                     .permitAll()
                     .requestMatchers("/admin/**")
                     .hasAnyRole("FINANCE_ADMIN", "ORG_ADMIN")
+                    .requestMatchers("/api/v1/admin/transactions", "/api/v1/admin/export")
+                    .hasRole("FINANCE_ADMIN")
                     .requestMatchers("/api/v1/admin/**")
                     .hasAnyRole("FINANCE_ADMIN", "ORG_ADMIN")
                     .requestMatchers("/api/v1/transactions/**")

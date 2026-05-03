@@ -23,6 +23,7 @@ public class AdminAccountController {
 
   private final FinancialAccountService accountService;
   private final TransactionService transactionService;
+  private final com.grant.financial.service.ExcelProcessingService excelService;
 
   @GetMapping("/accounts")
   public ResponseEntity<Page<AdminAccountResponse>> getAllAccounts(Pageable pageable) {
@@ -31,13 +32,36 @@ public class AdminAccountController {
   }
 
   @GetMapping("/transactions")
+  @PreAuthorize("hasRole('FINANCE_ADMIN')")
   public ResponseEntity<Page<TransactionResponse>> getAllTransactions(
       @org.springframework.web.bind.annotation.RequestParam(required = false) String accountNo,
-      @org.springframework.web.bind.annotation.RequestParam(required = false) java.math.BigDecimal minAmount,
+      @org.springframework.web.bind.annotation.RequestParam(required = false)
+          java.math.BigDecimal minAmount,
       Pageable pageable) {
     Page<AccountRecord> records =
         transactionService.getAllTransactions(accountNo, minAmount, pageable);
     return ResponseEntity.ok(records.map(this::mapToTransactionResponse));
+  }
+
+  @GetMapping("/export")
+  @PreAuthorize("hasRole('FINANCE_ADMIN')")
+  public ResponseEntity<byte[]> exportTransactions(
+      @org.springframework.web.bind.annotation.RequestParam(required = false) String accountNo,
+      @org.springframework.web.bind.annotation.RequestParam(required = false)
+          java.math.BigDecimal minAmount) {
+    java.util.List<AccountRecord> records =
+        transactionService.getAllTransactionsList(accountNo, minAmount);
+    java.util.Map<String, String> accountNames = accountService.getAccountNoToNameMap();
+    byte[] excelContent = excelService.exportExcel(records, accountNames);
+
+    return ResponseEntity.ok()
+        .header(
+            org.springframework.http.HttpHeaders.CONTENT_DISPOSITION,
+            "attachment; filename=\"transactions_export.xlsx\"")
+        .contentType(
+            org.springframework.http.MediaType.parseMediaType(
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+        .body(excelContent);
   }
 
   private AdminAccountResponse mapToAdminResponse(FinancialAccount account) {

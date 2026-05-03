@@ -297,4 +297,23 @@ public class TransactionService {
     accountRecordRepository.deleteAll(stagingRecords);
     log.info("Rolled back batch {}: deleted {} staging records", batchId, stagingRecords.size());
   }
+
+  @Transactional(readOnly = true)
+  public List<AccountRecord> getAllTransactionsList(String accountNo, BigDecimal minAmount) {
+    org.springframework.data.jpa.domain.Specification<AccountRecord> spec =
+        org.springframework.data.jpa.domain.Specification.where(null);
+
+    if (accountNo != null && !accountNo.isBlank()) {
+      spec =
+          spec.and(
+              (root, query, cb) ->
+                  cb.like(cb.lower(root.get("accountNo")), "%" + accountNo.toLowerCase() + "%"));
+    }
+
+    if (minAmount != null) {
+      spec = spec.and((root, query, cb) -> cb.ge(cb.abs(root.get("amount")), minAmount));
+    }
+
+    return accountRecordRepository.findAll(spec);
+  }
 }

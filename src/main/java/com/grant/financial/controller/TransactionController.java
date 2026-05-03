@@ -31,6 +31,7 @@ public class TransactionController {
 
   private final TransactionService transactionService;
   private final com.grant.financial.service.ExcelProcessingService excelProcessingService;
+  private final com.grant.financial.service.FinancialAccountService accountService;
 
   @GetMapping("/accounts/{accountNo}/balance")
   public ResponseEntity<BigDecimal> getBalance(@PathVariable String accountNo) {
@@ -136,7 +137,8 @@ public class TransactionController {
                 .getTransactionsByAccount(accountNo, Pageable.unpaged())
                 .getContent()
             : java.util.Collections.emptyList();
-    byte[] excelData = excelProcessingService.exportExcel(records);
+    java.util.Map<String, String> accountNames = accountService.getAccountNoToNameMap();
+    byte[] excelData = excelProcessingService.exportExcel(records, accountNames);
     org.springframework.http.HttpHeaders headers = new org.springframework.http.HttpHeaders();
     headers.set(
         org.springframework.http.HttpHeaders.CONTENT_DISPOSITION,
