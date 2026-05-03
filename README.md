@@ -13,7 +13,7 @@
 ## 目錄結構
 
 - `.antigravity/rules/`: 包含 Google Antigravity 專用的工作區規則 (Workspace Rules)，用於規範 Agent 的程式碼生成與內部思考邏輯。
-- `docs/` 或 `.skills/`: 存放具體的 AI Skill 定義檔與 Artifacts 參考。
+- `docs/` 或 `.gemini/skills/`: 存放具體的 AI Skill 定義檔與 Artifacts 參考。
 - `ANTIGRAVITY.md`: 專門針對 Antigravity Agent 的角色設定與系統級指令。
 - `EXAMPLES.md`: 核心技術棧的標準程式碼範例，供 Agent 在建立 Implementation Plan 時參考。
 
@@ -26,14 +26,14 @@
 
 
 ```bash
-java-ai-skills-manager/
-├── docs/                         (或 skills/ 存放其他技能說明)
+grant/
+├── docs/                         (文件存放區)
+├── .gemini/skills/               (存放 AI 技能說明)
 ├── src/                          (您的 Java 原始碼存放區)
-├── ANTIGRAVITY.md                (Agent 系統提示詞與角色設定)
+├── AGENTS.md                     (Agent 系統提示詞與角色設定)
 ├── EXAMPLES.md                   (標準寫法範例)
 ├── README.md                     (專案首頁，包含如何設定的說明)
 └── build.gradle                  (建置檔)
-
 ```
 
 ## Referance

@@ -100,18 +100,18 @@
 
 ## 7. 🗂️ AI Agent Skills 路由表 (Routing Table)
 
-為了讓進駐本專案的各個 AI Agents 能夠快速掌握擴充技能的位置，請參考以下位於 `.skills/` 目錄下的技能路由表。當遇到對應階段的任務時，請主動讀取該目錄下的 `SKILL.md` 並遵循指示：
+為了讓進駐本專案的各個 AI Agents 能夠快速掌握擴充技能的位置，請參考以下位於 `.gemini/skills/` 目錄下的技能路由表。當遇到對應階段的任務時，請主動讀取該目錄下的 `SKILL.md` 並遵循指示：
 
 | 目錄路徑 | 目標角色 (Agent) | 職責與使用時機說明 |
 | :--- | :--- | :--- |
-| `.skills/java-master/` | **Gemini** (Developer) | 進入實作階段時呼叫。負責將 PRD 與 ADR 轉為實際的 Java 21 程式碼，並管理 `PLAN.md`。 |
-| `.skills/SDET-unit-test/` | **Google Jules** (SDET) | 開發段落完成時呼叫。負責單元/整合測試，驗證高併發鎖定與 Spring Security 權限防護。 |
-| `.skills/system-architect/` | **Architect** | 需求分析階段呼叫。負責解析 RFP 等需求文件，產出技術堆疊的 ADR 與 PRD。 |
-| `.skills/agile-pm/` | **PM Agent** | 專案起步時。負責引導需求釐清與紀錄。 |
-| `.skills/qa-automation/` | **QA Agent** | 開發尾聲。負責驗證整個系統的業務流是否符合 PRD 驗收標準 (AC)。 |
-| `.skills/dev-env-doctor/` | **通用 (Utility)** | 專案建置卡關時。快速診斷並修復 Java / Gradle 環境路徑設定問題。 |
-| `.skills/docs-scaffolder/` | **通用 (Utility)** | 需要建立或標準化專案說明文件 (如 README) 的框架時使用。 |
-| `.skills/java-bolt/` | **Gemini** (Bolt ⚡) | 效能優化專用。每次識別並實作一個可量測的後端效能改進（N+1、Index、Batch、Virtual Threads）。不碰測試檔案。 |
+| `.gemini/skills/java-master/` | **Gemini** (Developer) | 進入實作階段時呼叫。負責將 PRD 與 ADR 轉為實際的 Java 21 程式碼，並管理 `PLAN.md`。 |
+| `.gemini/skills/SDET-unit-test/` | **Google Jules** (SDET) | 開發段落完成時呼叫。負責單元/整合測試，驗證高併發鎖定與 Spring Security 權限防護。 |
+| `.gemini/skills/system-architect/` | **Architect** | 需求分析階段呼叫。負責解析 RFP 等需求文件，產出技術堆疊的 ADR 與 PRD。 |
+| `.gemini/skills/agile-pm/` | **PM Agent** | 專案起步時。負責引導需求釐清與紀錄。 |
+| `.gemini/skills/qa-automation/` | **QA Agent** | 開發尾聲。負責驗證整個系統的業務流是否符合 PRD 驗收標準 (AC)。 |
+| `.gemini/skills/dev-env-doctor/` | **通用 (Utility)** | 專案建置卡關時。快速診斷並修復 Java / Gradle 環境路徑設定問題。 |
+| `.gemini/skills/docs-scaffolder/` | **通用 (Utility)** | 需要建立或標準化專案說明文件 (如 README) 的框架時使用。 |
+| `.gemini/skills/java-bolt/` | **Gemini** (Bolt ⚡) | 效能優化專用。每次識別並實作一個可量測的後端效能改進（N+1、Index、Batch、Virtual Threads）。不碰測試檔案。 |
 
 ---
 

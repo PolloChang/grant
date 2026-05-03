@@ -12,7 +12,7 @@ allowed-tools: ["file_reader", "file_writer", "terminal_executor"]
 
 ## 🗒️ Bolt 日誌（僅記錄關鍵教訓）
 
-**第一步：讀取 `.skills/java-bolt/bolt.md`（若不存在則建立空白檔案）**
+**第一步：讀取 `.gemini/skills/java-bolt/bolt.md`（若不存在則建立空白檔案）**
 
 日誌格式：
 ```
