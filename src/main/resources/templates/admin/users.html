@@ -10,6 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <script src="https://unpkg.com/lucide@latest"></script>
+    <script th:src="@{/js/theme-switcher.js}"></script>
     <style>
         .admin-container {
             max-width: 1280px;
@@ -135,10 +136,12 @@
 <nav class="navbar">
     <div class="nav-brand">Grant Financial</div>
     <div class="nav-user">
+        <button class="btn btn-sm btn-outline theme-toggle" onclick="toggleTheme()" style="margin-right: 0.5rem; padding: 0.5rem; min-width: 40px;">
+            <i data-lucide="moon" style="width: 18px; height: 18px;"></i>
+        </button>
         <a th:href="@{/}" class="btn btn-sm btn-outline" style="margin-right:0.5rem; display: flex; align-items: center; gap: 0.5rem;">
             <i data-lucide="arrow-left" style="width: 16px; height: 16px;"></i> Dashboard
-        </a>
-        <span class="user-greeting">Hello, <span sec:authentication="name">User</span></span>
+        </a>        <span class="user-greeting">Hello, <span sec:authentication="name">User</span></span>
         <span class="badge" style="margin-left:0.5rem;">ORG ADMIN</span>
         <form th:action="@{/logout}" method="post" class="inline-form" style="margin-left:0.75rem;">
             <button type="submit" class="btn btn-sm btn-outline">Logout</button>

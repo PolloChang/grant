@@ -1,18 +1,37 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 
 :root {
-  --primary-color: #007AFF; /* Apple System Blue */
+  /* Light Mode (Apple) */
+  --primary-color: #007AFF;
   --primary-hover: #0062CC;
-  --bg-dark: #F5F5F7; /* Apple Off-white */
+  --bg-page: #F5F5F7;
   --bg-card: #FFFFFF;
-  --text-main: #1D1D1F; /* Apple Text Black */
-  --text-muted: #86868B; /* Apple Text Gray */
-  --border-color: rgba(0, 0, 0, 0.08);
-  --error-color: #FF3B30; /* Apple System Red */
-  --success-color: #34C759; /* Apple System Green */
-  --cta-color: #007AFF;
-  --card-radius: 1.25rem;
+  --bg-nav: rgba(255, 255, 255, 0.75);
+  --bg-input: rgba(0, 0, 0, 0.04);
+  --text-main: #1D1D1F;
+  --text-muted: #86868B;
+  --border-color: rgba(0, 0, 0, 0.06);
+  --error-color: #FF3B30;
+  --success-color: #34C759;
   --shadow-soft: 0 4px 24px rgba(0, 0, 0, 0.04);
+  --shadow-hover: 0 12px 32px rgba(0, 0, 0, 0.08);
+}
+
+[data-theme='dark'] {
+  /* Dark Mode (Apple OLED) */
+  --primary-color: #0A84FF;
+  --primary-hover: #409CFF;
+  --bg-page: #000000;
+  --bg-card: #1C1C1E;
+  --bg-nav: rgba(28, 28, 30, 0.8);
+  --bg-input: rgba(255, 255, 255, 0.08);
+  --text-main: #FFFFFF;
+  --text-muted: #8E8E93;
+  --border-color: rgba(255, 255, 255, 0.1);
+  --error-color: #FF453A;
+  --success-color: #30D158;
+  --shadow-soft: 0 4px 24px rgba(0, 0, 0, 0.4);
+  --shadow-hover: 0 12px 48px rgba(0, 0, 0, 0.6);
 }
 
 * {
@@ -23,13 +42,68 @@
 
 body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  background-color: var(--bg-dark);
+  background-color: var(--bg-page);
   color: var(--text-main);
   line-height: 1.5;
-  background-image: none;
+  transition: background-color 0.4s ease, color 0.4s ease;
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
 }
+
+/* Update references to use new variables */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 2rem;
+  background: var(--bg-nav);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border-color);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.glass-container {
+  background: var(--bg-nav);
+  backdrop-filter: blur(30px);
+  -webkit-backdrop-filter: blur(30px);
+  border: 1px solid var(--border-color);
+  border-radius: 2rem;
+  padding: 3.5rem;
+  width: 100%;
+  max-width: 440px;
+  box-shadow: 0 40px 80px rgba(0, 0, 0, 0.15);
+}
+
+.form-control {
+  background: var(--bg-input);
+  border: 1px solid transparent;
+  color: var(--text-main);
+}
+
+.form-control:focus {
+  background: var(--bg-card);
+}
+
+.btn-secondary {
+  background-color: var(--bg-input);
+  color: var(--primary-color);
+}
+
+.btn-secondary:hover {
+  background-color: rgba(0, 122, 255, 0.15);
+}
+
+.btn-outline {
+  border: 1px solid var(--border-color);
+}
+
+.btn-outline:hover {
+  background-color: var(--bg-input);
+}
+
 
 /* Typography */
 h1, h2, h3 { font-weight: 600; }
@@ -378,13 +452,27 @@ a:hover { color: var(--primary-hover); }
 }
 
 .account-selector {
-  background: var(--bg-card);
+  background: var(--bg-input);
   color: var(--text-main);
   border: 1px solid var(--border-color);
   padding: 0.5rem 1rem;
-  border-radius: 0.5rem;
-  font-size: 1rem;
+  border-radius: 0.75rem;
+  font-size: 0.95rem;
+  font-weight: 500;
   cursor: pointer;
+  outline: none;
+  transition: all 0.2s ease;
+  appearance: none; /* Custom arrow could be added, but keeping it simple for now */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2386868B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  padding-right: 2.5rem;
+}
+
+.account-selector:focus {
+  border-color: var(--primary-color);
+  background-color: var(--bg-card);
+  box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.1);
 }
 
 /* Transaction Table */
