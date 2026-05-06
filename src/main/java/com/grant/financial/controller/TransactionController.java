@@ -24,6 +24,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * 提供 TransactionController 的核心功能。
+ *
+ * <p>此類別負責處理相關的業務邏輯或資料定義。
+ */
 @RestController
 @RequestMapping("/api/v1")
 @RequiredArgsConstructor
@@ -33,11 +38,24 @@ public class TransactionController {
   private final com.grant.financial.service.ExcelProcessingService excelProcessingService;
   private final com.grant.financial.service.FinancialAccountService accountService;
 
+  /**
+   * 執行 getBalance 操作。
+   *
+   * @param accountNo 相關的 accountNo 參數
+   * @return 傳回執行結果 (ResponseEntity<BigDecimal>)
+   */
   @GetMapping("/accounts/{accountNo}/balance")
   public ResponseEntity<BigDecimal> getBalance(@PathVariable String accountNo) {
     return ResponseEntity.ok(transactionService.getBalance(accountNo));
   }
 
+  /**
+   * 執行 getTransactions 操作。
+   *
+   * @param accountNo 相關的 accountNo 參數
+   * @param pageable 相關的 pageable 參數
+   * @return 傳回執行結果 (ResponseEntity<Page<TransactionResponse>>)
+   */
   @GetMapping("/accounts/{accountNo}/transactions")
   public ResponseEntity<Page<TransactionResponse>> getTransactions(
       @PathVariable String accountNo, Pageable pageable) {
@@ -45,6 +63,13 @@ public class TransactionController {
     return ResponseEntity.ok(records.map(this::mapToResponse));
   }
 
+  /**
+   * 執行 deposit 操作。
+   *
+   * @param accountNo 相關的 accountNo 參數
+   * @param request 相關的 request 參數
+   * @return 傳回執行結果 (ResponseEntity<TransactionResponse>)
+   */
   @PostMapping("/transactions/{accountNo}/deposit")
   public ResponseEntity<TransactionResponse> deposit(
       @PathVariable String accountNo, @Valid @RequestBody DepositRequest request) {
@@ -54,6 +79,13 @@ public class TransactionController {
     return ResponseEntity.ok(mapToResponse(record));
   }
 
+  /**
+   * 執行 withdraw 操作。
+   *
+   * @param accountNo 相關的 accountNo 參數
+   * @param request 相關的 request 參數
+   * @return 傳回執行結果 (ResponseEntity<TransactionResponse>)
+   */
   @PostMapping("/transactions/{accountNo}/withdraw")
   public ResponseEntity<TransactionResponse> withdraw(
       @PathVariable String accountNo, @Valid @RequestBody WithdrawRequest request) {
@@ -63,6 +95,13 @@ public class TransactionController {
     return ResponseEntity.ok(mapToResponse(record));
   }
 
+  /**
+   * 執行 transfer 操作。
+   *
+   * @param accountNo 相關的 accountNo 參數
+   * @param request 相關的 request 參數
+   * @return 傳回執行結果 (ResponseEntity<String>)
+   */
   @PostMapping("/transactions/{accountNo}/transfer")
   public ResponseEntity<String> transfer(
       @PathVariable String accountNo, @Valid @RequestBody TransferRequest request) {
@@ -72,6 +111,12 @@ public class TransactionController {
     return ResponseEntity.ok(txId);
   }
 
+  /**
+   * 執行 getTransaction 操作。
+   *
+   * @param request 相關的 request 參數
+   * @return 傳回執行結果 (ResponseEntity<TransactionResponse>)
+   */
   @PostMapping("/transactions/details")
   public ResponseEntity<TransactionResponse> getTransaction(
       @RequestBody java.util.Map<String, UUID> request) {
@@ -79,6 +124,13 @@ public class TransactionController {
     return ResponseEntity.ok(mapToResponse(transactionService.getTransaction(uid)));
   }
 
+  /**
+   * 執行 updateTransaction 操作。
+   *
+   * @param uid 相關的 uid 參數
+   * @param request 相關的 request 參數
+   * @return 傳回執行結果 (ResponseEntity<TransactionResponse>)
+   */
   @PutMapping("/transactions/{uid}")
   public ResponseEntity<TransactionResponse> updateTransaction(
       @PathVariable UUID uid, @Valid @RequestBody AtomicUpdateRequest request) {
@@ -86,12 +138,25 @@ public class TransactionController {
     return ResponseEntity.ok(mapToResponse(record));
   }
 
+  /**
+   * 執行 reverseTransaction 操作。
+   *
+   * @param txId 相關的 txId 參數
+   * @return 傳回執行結果 (ResponseEntity<Void>)
+   */
   @DeleteMapping("/transactions/tx/{txId}")
   public ResponseEntity<Void> reverseTransaction(@PathVariable String txId) {
     transactionService.reverseTransaction(txId);
     return ResponseEntity.noContent().build();
   }
 
+  /**
+   * 執行 importExcel 操作。
+   *
+   * @param principal 相關的 principal 參數
+   * @param file 相關的 file 參數
+   * @return 傳回執行結果 (ResponseEntity<com.grant.financial.dto.BatchImportResponse>)
+   */
   @PostMapping("/transactions/import")
   public ResponseEntity<com.grant.financial.dto.BatchImportResponse> importExcel(
       java.security.Principal principal,
@@ -110,6 +175,13 @@ public class TransactionController {
     }
   }
 
+  /**
+   * 執行 commitBatch 操作。
+   *
+   * @param batchId 相關的 batchId 參數
+   * @param request 相關的 request 參數
+   * @return 傳回執行結果 (ResponseEntity<String>)
+   */
   @PostMapping("/transactions/import/{batchId}/commit")
   public ResponseEntity<String> commitBatch(
       @PathVariable String batchId,
@@ -121,12 +193,24 @@ public class TransactionController {
     return ResponseEntity.ok("Committed " + count + " records.");
   }
 
+  /**
+   * 執行 rollbackBatch 操作。
+   *
+   * @param batchId 相關的 batchId 參數
+   * @return 傳回執行結果 (ResponseEntity<Void>)
+   */
   @DeleteMapping("/transactions/import/{batchId}")
   public ResponseEntity<Void> rollbackBatch(@PathVariable String batchId) {
     transactionService.rollbackBatch(batchId);
     return ResponseEntity.noContent().build();
   }
 
+  /**
+   * 執行 exportExcel 操作。
+   *
+   * @param accountNo 相關的 accountNo 參數
+   * @return 傳回執行結果 (ResponseEntity<byte[]>)
+   */
   @GetMapping("/transactions/export")
   public ResponseEntity<byte[]> exportExcel(
       @org.springframework.web.bind.annotation.RequestParam(required = false) String accountNo) {
@@ -149,6 +233,14 @@ public class TransactionController {
         .body(excelData);
   }
 
+  /**
+   * 執行 getStatistics 操作。
+   *
+   * @param accountNo 相關的 accountNo 參數
+   * @param startDate 相關的 startDate 參數
+   * @param endDate 相關的 endDate 參數
+   * @return 傳回執行結果 (ResponseEntity<com.grant.financial.dto.StatisticsResponse>)
+   */
   @GetMapping("/accounts/{accountNo}/statistics")
   public ResponseEntity<com.grant.financial.dto.StatisticsResponse> getStatistics(
       @PathVariable String accountNo,

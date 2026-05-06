@@ -18,6 +18,11 @@ import org.springframework.data.annotation.LastModifiedBy;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
+/**
+ * 提供 BaseEntity 的核心功能。
+ *
+ * <p>此類別負責處理相關的業務邏輯或資料定義。
+ */
 @Getter
 @Setter
 @MappedSuperclass

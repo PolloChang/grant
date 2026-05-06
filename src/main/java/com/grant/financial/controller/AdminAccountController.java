@@ -15,6 +15,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * 提供 AdminAccountController 的核心功能。
+ *
+ * <p>此類別負責處理相關的業務邏輯或資料定義。
+ */
 @RestController
 @RequestMapping("/api/v1/admin")
 @PreAuthorize("hasAnyRole('FINANCE_ADMIN', 'ORG_ADMIN')")
@@ -25,12 +30,26 @@ public class AdminAccountController {
   private final TransactionService transactionService;
   private final com.grant.financial.service.ExcelProcessingService excelService;
 
+  /**
+   * 執行 getAllAccounts 操作。
+   *
+   * @param pageable 相關的 pageable 參數
+   * @return 傳回執行結果 (ResponseEntity<Page<AdminAccountResponse>>)
+   */
   @GetMapping("/accounts")
   public ResponseEntity<Page<AdminAccountResponse>> getAllAccounts(Pageable pageable) {
     Page<FinancialAccount> accounts = accountService.getAllAccounts(pageable);
     return ResponseEntity.ok(accounts.map(this::mapToAdminResponse));
   }
 
+  /**
+   * 執行 getAllTransactions 操作。
+   *
+   * @param accountNo 相關的 accountNo 參數
+   * @param minAmount 相關的 minAmount 參數
+   * @param pageable 相關的 pageable 參數
+   * @return 傳回執行結果 (ResponseEntity<Page<TransactionResponse>>)
+   */
   @GetMapping("/transactions")
   @PreAuthorize("hasRole('FINANCE_ADMIN')")
   public ResponseEntity<Page<TransactionResponse>> getAllTransactions(
@@ -43,6 +62,13 @@ public class AdminAccountController {
     return ResponseEntity.ok(records.map(this::mapToTransactionResponse));
   }
 
+  /**
+   * 執行 exportTransactions 操作。
+   *
+   * @param accountNo 相關的 accountNo 參數
+   * @param minAmount 相關的 minAmount 參數
+   * @return 傳回執行結果 (ResponseEntity<byte[]>)
+   */
   @GetMapping("/export")
   @PreAuthorize("hasRole('FINANCE_ADMIN')")
   public ResponseEntity<byte[]> exportTransactions(
@@ -64,6 +90,14 @@ public class AdminAccountController {
         .body(excelContent);
   }
 
+  /**
+   * 執行 getGlobalStatistics 操作。
+   *
+   * @param accountNo 相關的 accountNo 參數
+   * @param startDate 相關的 startDate 參數
+   * @param endDate 相關的 endDate 參數
+   * @return 傳回執行結果 (ResponseEntity<com.grant.financial.dto.StatisticsResponse>)
+   */
   @GetMapping("/transactions/statistics")
   @PreAuthorize("hasRole('FINANCE_ADMIN')")
   public ResponseEntity<com.grant.financial.dto.StatisticsResponse> getGlobalStatistics(

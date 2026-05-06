@@ -9,10 +9,20 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 
+/**
+ * 提供 JpaAuditingConfig 的核心功能。
+ *
+ * <p>此類別負責處理相關的業務邏輯或資料定義。
+ */
 @Configuration
 @EnableJpaAuditing(auditorAwareRef = "auditorProvider")
 public class JpaAuditingConfig {
 
+  /**
+   * 執行 auditorProvider 操作。
+   *
+   * @return 傳回執行結果 (AuditorAware<String>)
+   */
   @Bean
   public AuditorAware<String> auditorProvider() {
     return () -> {

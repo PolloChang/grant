@@ -12,23 +12,73 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.querydsl.QuerydslPredicateExecutor;
 import org.springframework.data.repository.query.Param;
 
+/**
+ * 提供 AccountRecordRepository 的核心功能。
+ *
+ * <p>此類別負責處理相關的業務邏輯或資料定義。
+ */
 public interface AccountRecordRepository
     extends JpaRepository<AccountRecord, Long>,
         QuerydslPredicateExecutor<AccountRecord>,
         org.springframework.data.jpa.repository.JpaSpecificationExecutor<AccountRecord> {
 
+  /**
+   * 執行 findByUid 操作。
+   *
+   * @param uid 相關的 uid 參數
+   * @return 傳回執行結果 (Optional<AccountRecord>)
+   */
   Optional<AccountRecord> findByUid(UUID uid);
 
+  /**
+   * 執行 findByAccountNo 操作。
+   *
+   * @param accountNo 相關的 accountNo 參數
+   * @param pageable 相關的 pageable 參數
+   * @return 傳回執行結果 (Page<AccountRecord>)
+   */
   Page<AccountRecord> findByAccountNo(String accountNo, Pageable pageable);
 
+  /**
+   * 執行 findByAccountNoAndStatus 操作。
+   *
+   * @param accountNo 相關的 accountNo 參數
+   * @param status 相關的 status 參數
+   * @return 傳回執行結果 (List<AccountRecord>)
+   */
   List<AccountRecord> findByAccountNoAndStatus(String accountNo, Integer status);
 
+  /**
+   * 執行 findByAccountNo 操作。
+   *
+   * @param accountNo 相關的 accountNo 參數
+   * @return 傳回執行結果 (List<AccountRecord>)
+   */
   List<AccountRecord> findByAccountNo(String accountNo);
 
+  /**
+   * 執行 findByTxId 操作。
+   *
+   * @param txId 相關的 txId 參數
+   * @return 傳回執行結果 (List<AccountRecord>)
+   */
   List<AccountRecord> findByTxId(String txId);
 
+  /**
+   * 執行 findByBatchIdAndStatus 操作。
+   *
+   * @param batchId 相關的 batchId 參數
+   * @param status 相關的 status 參數
+   * @return 傳回執行結果 (List<AccountRecord>)
+   */
   List<AccountRecord> findByBatchIdAndStatus(String batchId, Integer status);
 
+  /**
+   * 執行 calculateBalance 操作。
+   *
+   * @param accountNo 相關的 accountNo 參數
+   * @return 傳回執行結果 (BigDecimal)
+   */
   @Query(
       "SELECT COALESCE(SUM(ar.amount), 0) FROM AccountRecord ar WHERE ar.accountNo = :accountNo AND ar.status = 0")
   BigDecimal calculateBalance(@Param("accountNo") String accountNo);
@@ -45,6 +95,14 @@ public interface AccountRecordRepository
       nativeQuery = true)
   List<AccountRecord> lockActiveRecordsByAccountNo(@Param("accountNo") String accountNo);
 
+  /**
+   * 執行 calculateStatistics 操作。
+   *
+   * @param accountNo 相關的 accountNo 參數
+   * @param startDate 相關的 startDate 參數
+   * @param endDate 相關的 endDate 參數
+   * @return 傳回 com.grant.financial.dto.StatisticsResponse 結果
+   */
   @Query(
       "SELECT new com.grant.financial.dto.StatisticsResponse("
           + "COALESCE(SUM(CASE WHEN ar.amount > 0 THEN ar.amount ELSE 0 END), 0), "

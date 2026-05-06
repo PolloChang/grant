@@ -8,6 +8,11 @@ import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.envers.Audited;
 
+/**
+ * 提供 AccountRecord 的核心功能。
+ *
+ * <p>此類別負責處理相關的業務邏輯或資料定義。
+ */
 @Getter
 @Setter
 @Entity

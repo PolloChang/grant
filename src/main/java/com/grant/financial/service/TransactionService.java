@@ -16,6 +16,11 @@ import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * 提供 TransactionService 的核心功能。
+ *
+ * <p>此類別負責處理相關的業務邏輯或資料定義。
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -35,6 +40,12 @@ public class TransactionService {
     return accountRecordRepository.findByAccountNo(accountNo, pageable);
   }
 
+  /**
+   * 執行 getTransaction 操作。
+   *
+   * @param uid 相關的 uid 參數
+   * @return 傳回執行結果 (AccountRecord)
+   */
   @Transactional(readOnly = true)
   public AccountRecord getTransaction(UUID uid) {
     return accountRecordRepository
@@ -229,6 +240,14 @@ public class TransactionService {
     return saved;
   }
 
+  /**
+   * 執行 getAllTransactions 操作。
+   *
+   * @param accountNo 相關的 accountNo 參數
+   * @param minAmount 相關的 minAmount 參數
+   * @param pageable 相關的 pageable 參數
+   * @return 傳回執行結果 (org.springframework.data.domain.Page<AccountRecord>)
+   */
   @Transactional(readOnly = true)
   public org.springframework.data.domain.Page<AccountRecord> getAllTransactions(
       String accountNo, BigDecimal minAmount, org.springframework.data.domain.Pageable pageable) {
@@ -298,6 +317,13 @@ public class TransactionService {
     log.info("Rolled back batch {}: deleted {} staging records", batchId, stagingRecords.size());
   }
 
+  /**
+   * 執行 getAllTransactionsList 操作。
+   *
+   * @param accountNo 相關的 accountNo 參數
+   * @param minAmount 相關的 minAmount 參數
+   * @return 傳回執行結果 (List<AccountRecord>)
+   */
   @Transactional(readOnly = true)
   public List<AccountRecord> getAllTransactionsList(String accountNo, BigDecimal minAmount) {
     org.springframework.data.jpa.domain.Specification<AccountRecord> spec =
@@ -317,6 +343,14 @@ public class TransactionService {
     return accountRecordRepository.findAll(spec);
   }
 
+  /**
+   * 執行 getStatistics 操作。
+   *
+   * @param accountNo 相關的 accountNo 參數
+   * @param startDate 相關的 startDate 參數
+   * @param endDate 相關的 endDate 參數
+   * @return 傳回 com.grant.financial.dto.StatisticsResponse 結果
+   */
   @Transactional(readOnly = true)
   public com.grant.financial.dto.StatisticsResponse getStatistics(
       String accountNo, java.time.LocalDateTime startDate, java.time.LocalDateTime endDate) {
