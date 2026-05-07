@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+/** 批次提交請求 DTO。 用於確認並提交處於 Staging 狀態的批次匯入交易。 */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

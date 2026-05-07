@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/** 管理員專用的帳戶與交易 REST API 控制器。 負責處理系統整體的帳戶查詢、交易查詢、匯出與統計等功能。 */
 @RestController
 @RequestMapping("/api/v1/admin")
 @PreAuthorize("hasAnyRole('FINANCE_ADMIN', 'ORG_ADMIN')")
@@ -25,12 +26,26 @@ public class AdminAccountController {
   private final TransactionService transactionService;
   private final com.grant.financial.service.ExcelProcessingService excelService;
 
+  /**
+   * 取得系統中所有財務帳戶的分頁資料。
+   *
+   * @param pageable 分頁參數
+   * @return 包含所有帳戶回應 DTO 的 ResponseEntity
+   */
   @GetMapping("/accounts")
   public ResponseEntity<Page<AdminAccountResponse>> getAllAccounts(Pageable pageable) {
     Page<FinancialAccount> accounts = accountService.getAllAccounts(pageable);
     return ResponseEntity.ok(accounts.map(this::mapToAdminResponse));
   }
 
+  /**
+   * 根據條件查詢系統中所有交易紀錄的分頁資料。 僅限 ROLE_FINANCE_ADMIN 角色存取。
+   *
+   * @param accountNo 指定查詢的帳戶號碼 (選填)
+   * @param minAmount 最小交易金額 (選填)
+   * @param pageable 分頁參數
+   * @return 包含交易紀錄回應 DTO 的 ResponseEntity
+   */
   @GetMapping("/transactions")
   @PreAuthorize("hasRole('FINANCE_ADMIN')")
   public ResponseEntity<Page<TransactionResponse>> getAllTransactions(
@@ -43,6 +58,13 @@ public class AdminAccountController {
     return ResponseEntity.ok(records.map(this::mapToTransactionResponse));
   }
 
+  /**
+   * 根據條件將所有交易紀錄匯出成 Excel 檔案。 僅限 ROLE_FINANCE_ADMIN 角色存取。
+   *
+   * @param accountNo 指定匯出的帳戶號碼 (選填)
+   * @param minAmount 最小交易金額 (選填)
+   * @return 包含 Excel 檔案內容的 ResponseEntity
+   */
   @GetMapping("/export")
   @PreAuthorize("hasRole('FINANCE_ADMIN')")
   public ResponseEntity<byte[]> exportTransactions(
@@ -64,6 +86,14 @@ public class AdminAccountController {
         .body(excelContent);
   }
 
+  /**
+   * 取得全域或指定條件下的交易統計數據 (總收入、總支出)。 僅限 ROLE_FINANCE_ADMIN 角色存取。
+   *
+   * @param accountNo 指定統計的帳戶號碼 (選填)
+   * @param startDate 統計起始時間 (選填)
+   * @param endDate 統計結束時間 (選填)
+   * @return 包含統計數據回應 DTO 的 ResponseEntity
+   */
   @GetMapping("/transactions/statistics")
   @PreAuthorize("hasRole('FINANCE_ADMIN')")
   public ResponseEntity<com.grant.financial.dto.StatisticsResponse> getGlobalStatistics(
@@ -79,6 +109,12 @@ public class AdminAccountController {
     return ResponseEntity.ok(transactionService.getStatistics(accountNo, startDate, endDate));
   }
 
+  /**
+   * 將財務帳戶實體轉換為管理員視角的帳戶回應 DTO。
+   *
+   * @param account 財務帳戶實體
+   * @return 管理員帳戶回應 DTO
+   */
   private AdminAccountResponse mapToAdminResponse(FinancialAccount account) {
     return new AdminAccountResponse(
         account.getUid(),
@@ -89,6 +125,12 @@ public class AdminAccountController {
         account.getUser() != null ? account.getUser().getUsername() : "SYSTEM");
   }
 
+  /**
+   * 將交易紀錄實體轉換為交易回應 DTO。
+   *
+   * @param record 交易紀錄實體
+   * @return 交易紀錄回應 DTO
+   */
   private TransactionResponse mapToTransactionResponse(AccountRecord record) {
     return new TransactionResponse(
         record.getUid(),

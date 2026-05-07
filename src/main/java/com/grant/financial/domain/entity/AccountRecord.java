@@ -8,6 +8,7 @@ import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.envers.Audited;
 
+/** 帳戶交易紀錄實體。 紀錄每一筆帳戶資金的變動狀況，支援稽核追蹤功能。 */
 @Getter
 @Setter
 @Entity

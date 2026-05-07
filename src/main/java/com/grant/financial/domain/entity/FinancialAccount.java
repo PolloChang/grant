@@ -10,6 +10,7 @@ import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.envers.Audited;
 
+/** 財務帳戶實體。 紀錄使用者的財務帳戶基本資訊，如帳號、名稱與幣別等。 */
 @Getter
 @Setter
 @Entity

@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/** 使用者帳戶 REST API 控制器。 提供一般使用者查詢、建立與更新自己財務帳戶的功能。 */
 @RestController
 @RequestMapping("/api/v1/user/accounts")
 @RequiredArgsConstructor
@@ -25,12 +26,25 @@ public class AccountController {
 
   private final FinancialAccountService accountService;
 
+  /**
+   * 取得當前登入使用者的所有財務帳戶。
+   *
+   * @param principal 當前登入的使用者資訊
+   * @return 包含帳戶回應 DTO 列表的 ResponseEntity
+   */
   @GetMapping
   public ResponseEntity<List<AccountResponse>> getAccounts(Principal principal) {
     List<FinancialAccount> accounts = accountService.getAccountsByUser(principal.getName());
     return ResponseEntity.ok(accounts.stream().map(this::mapToResponse).toList());
   }
 
+  /**
+   * 為當前登入使用者建立新的財務帳戶。
+   *
+   * @param principal 當前登入的使用者資訊
+   * @param request 建立帳戶的請求內容，包含帳戶名稱與幣別
+   * @return 包含剛建立的帳戶回應 DTO 的 ResponseEntity
+   */
   @PostMapping
   public ResponseEntity<AccountResponse> createAccount(
       Principal principal, @Valid @RequestBody CreateAccountRequest request) {
@@ -40,6 +54,13 @@ public class AccountController {
     return ResponseEntity.ok(mapToResponse(account));
   }
 
+  /**
+   * 更新指定的財務帳戶名稱。
+   *
+   * @param uid 欲更新的帳戶外部 UUID
+   * @param request 更新帳戶的請求內容，包含新的帳戶名稱
+   * @return 包含更新後帳戶回應 DTO 的 ResponseEntity
+   */
   @PutMapping("/{uid}")
   public ResponseEntity<AccountResponse> updateAccount(
       @PathVariable UUID uid, @Valid @RequestBody CreateAccountRequest request) {
@@ -47,6 +68,12 @@ public class AccountController {
     return ResponseEntity.ok(mapToResponse(account));
   }
 
+  /**
+   * 將財務帳戶實體轉換為帳戶回應 DTO。
+   *
+   * @param account 財務帳戶實體
+   * @return 帳戶回應 DTO
+   */
   private AccountResponse mapToResponse(FinancialAccount account) {
     return new AccountResponse(
         account.getUid(),

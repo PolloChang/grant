@@ -18,6 +18,7 @@ import org.springframework.data.annotation.LastModifiedBy;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
+/** 基礎實體類別。 包含所有實體共用的欄位，如主鍵、版本號、狀態、稽核資訊等，提供其他實體繼承。 */
 @Getter
 @Setter
 @MappedSuperclass
