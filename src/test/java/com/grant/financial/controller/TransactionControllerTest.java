@@ -331,6 +331,49 @@ public class TransactionControllerTest {
 
   @Test
   @WithMockUser
+  void getStatistics_ReturnsOk_WithValidDateRange() throws Exception {
+    com.grant.financial.dto.StatisticsResponse response =
+        new com.grant.financial.dto.StatisticsResponse(
+            new BigDecimal("2000.00"), new BigDecimal("800.00"));
+
+    // Verify it captures correct types (LocalDateTime)
+    when(transactionService.getStatistics(eq("ACC-123"), any(java.time.LocalDateTime.class), any(java.time.LocalDateTime.class)))
+        .thenReturn(response);
+
+    mockMvc
+        .perform(
+            org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(
+                    "/api/v1/accounts/ACC-123/statistics")
+                .param("startDate", "2026-06-01T00:00:00")
+                .param("endDate", "2026-06-30T23:59:59"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.totalIncome").value(2000.00))
+        .andExpect(jsonPath("$.totalExpense").value(800.00));
+  }
+
+  @Test
+  @WithMockUser
+  void getStatistics_ReturnsOk_WithEndDateOnly() throws Exception {
+    com.grant.financial.dto.StatisticsResponse response =
+        new com.grant.financial.dto.StatisticsResponse(
+            new BigDecimal("500.00"), new BigDecimal("100.00"));
+
+    // Verify it passes null for start date when omitted
+    when(transactionService.getStatistics(eq("ACC-123"), org.mockito.ArgumentMatchers.isNull(), any(java.time.LocalDateTime.class)))
+        .thenReturn(response);
+
+    mockMvc
+        .perform(
+            org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(
+                    "/api/v1/accounts/ACC-123/statistics")
+                .param("endDate", "2026-07-31T23:59:59"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.totalIncome").value(500.00))
+        .andExpect(jsonPath("$.totalExpense").value(100.00));
+  }
+
+  @Test
+  @WithMockUser
   void withdraw_InsufficientFunds_ReturnsBadRequest() throws Exception {
     com.grant.financial.dto.WithdrawRequest request =
         new com.grant.financial.dto.WithdrawRequest(new BigDecimal("2000.00"), "USD", "Withdrawal");
@@ -348,6 +391,21 @@ public class TransactionControllerTest {
                 .content(objectMapper.writeValueAsString(request)))
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.error").value("Insufficient Funds"));
+  }
+
+  @Test
+  @WithMockUser
+  void deposit_NegativeAmount_ReturnsBadRequest() throws Exception {
+    String json = "{\"amount\": -100.00, \"currency\": \"USD\", \"description\": \"Deposit\"}";
+
+    mockMvc
+        .perform(
+            org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post(
+                    "/api/v1/transactions/ACC-123/deposit")
+                .with(csrf())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json))
+        .andExpect(status().isBadRequest());
   }
 
   @Test

@@ -199,6 +199,32 @@ public class TransactionServiceTest {
   }
 
   @Test
+  void should_ThrowException_When_DepositAmountIsNegative() {
+    String accountNo = "ACC123";
+    BigDecimal amount = new BigDecimal("-100.00");
+
+    IllegalArgumentException exception = assertThrows(
+        IllegalArgumentException.class,
+        () -> transactionService.deposit(accountNo, amount, "USD", "Deposit")
+    );
+    assertTrue(exception.getMessage().contains("Deposit amount must be positive"));
+    verify(accountRecordRepository, never()).save(any(AccountRecord.class));
+  }
+
+  @Test
+  void should_ThrowException_When_WithdrawAmountIsNegative() {
+    String accountNo = "ACC123";
+    BigDecimal amount = new BigDecimal("-100.00");
+
+    IllegalArgumentException exception = assertThrows(
+        IllegalArgumentException.class,
+        () -> transactionService.withdraw(accountNo, amount, "USD", "Withdraw")
+    );
+    assertTrue(exception.getMessage().contains("Withdraw amount must be positive"));
+    verify(accountRecordRepository, never()).save(any(AccountRecord.class));
+  }
+
+  @Test
   void should_UpdateSuccessfully_When_ValidUpdateRequest() {
     // Arrange
     UUID uid = UUID.randomUUID();
