@@ -58,7 +58,7 @@ public class TransactionService {
     record.setTxId("TX-" + UUID.randomUUID().toString());
     record.setStatus(0); // 0: Active
 
-    log.info("Deposit {} {} to account {}", amount, currency, accountNo);
+    log.info("Deposit {} {} to account {}", amount, sanitize(currency), sanitize(accountNo));
     return accountRecordRepository.save(record);
   }
 
@@ -86,7 +86,7 @@ public class TransactionService {
     record.setTxId("TX-" + UUID.randomUUID().toString());
     record.setStatus(0);
 
-    log.info("Withdraw {} {} from account {}", amount, currency, accountNo);
+    log.info("Withdraw {} {} from account {}", amount, sanitize(currency), sanitize(accountNo));
     return accountRecordRepository.save(record);
   }
 
@@ -130,10 +130,10 @@ public class TransactionService {
     log.info(
         "Transferred {} {} from {} to {}. TxId: {}",
         amount,
-        currency,
-        fromAccount,
-        toAccount,
-        txId);
+        sanitize(currency),
+        sanitize(fromAccount),
+        sanitize(toAccount),
+        sanitize(txId));
     return txId;
   }
 
@@ -165,7 +165,10 @@ public class TransactionService {
       reversalRecord.setStatus(0); // 新紀錄生效
       accountRecordRepository.save(reversalRecord);
 
-      log.info("Reversed record id {} for account {}", oldRecord.getId(), oldRecord.getAccountNo());
+      log.info(
+          "Reversed record id {} for account {}",
+          oldRecord.getId(),
+          sanitize(oldRecord.getAccountNo()));
     }
   }
 
@@ -225,7 +228,10 @@ public class TransactionService {
       accountRecordRepository.save(otherNew);
     }
 
-    log.info("Updated transaction group {} with new txId {}", oldRecord.getTxId(), newTxId);
+    log.info(
+        "Updated transaction group {} with new txId {}",
+        sanitize(oldRecord.getTxId()),
+        sanitize(newTxId));
     return saved;
   }
 
@@ -255,7 +261,7 @@ public class TransactionService {
     if (records == null || records.isEmpty()) return null;
     String batchId = records.get(0).getBatchId();
     accountRecordRepository.saveAll(records);
-    log.info("Staged {} records for batch {}", records.size(), batchId);
+    log.info("Staged {} records for batch {}", records.size(), sanitize(batchId));
     return batchId;
   }
 
@@ -275,7 +281,10 @@ public class TransactionService {
             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
     if (totalTransferBalance.compareTo(BigDecimal.ZERO) != 0) {
-      log.warn("Transfers in batch {} do not sum to 0. Diff: {}", batchId, totalTransferBalance);
+      log.warn(
+          "Transfers in batch {} do not sum to 0. Diff: {}",
+          sanitize(batchId),
+          totalTransferBalance);
       // We don't throw exception here to allow partial commits or correction later as per Phase 3
       // IT
     }
@@ -286,7 +295,7 @@ public class TransactionService {
       count++;
     }
     accountRecordRepository.saveAll(stagingRecords);
-    log.info("Committed batch {}: {} records activated", batchId, count);
+    log.info("Committed batch {}: {} records activated", sanitize(batchId), count);
     return count;
   }
 
@@ -295,7 +304,10 @@ public class TransactionService {
   public void rollbackBatch(String batchId) {
     List<AccountRecord> stagingRecords = accountRecordRepository.findByBatchIdAndStatus(batchId, 2);
     accountRecordRepository.deleteAll(stagingRecords);
-    log.info("Rolled back batch {}: deleted {} staging records", batchId, stagingRecords.size());
+    log.info(
+        "Rolled back batch {}: deleted {} staging records",
+        sanitize(batchId),
+        stagingRecords.size());
   }
 
   @Transactional(readOnly = true)
@@ -321,5 +333,10 @@ public class TransactionService {
   public com.grant.financial.dto.StatisticsResponse getStatistics(
       String accountNo, java.time.LocalDateTime startDate, java.time.LocalDateTime endDate) {
     return accountRecordRepository.calculateStatistics(accountNo, startDate, endDate);
+  }
+
+  private String sanitize(Object input) {
+    if (input == null) return "null";
+    return input.toString().replaceAll("[\n\r]", "_");
   }
 }
