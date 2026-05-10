@@ -9,10 +9,16 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 
+/** 類別說明。 */
 @Configuration
 @EnableJpaAuditing(auditorAwareRef = "auditorProvider")
 public class JpaAuditingConfig {
 
+  /**
+   * 方法說明。
+   *
+   * @return 傳回 AuditorAware<String>
+   */
   @Bean
   public AuditorAware<String> auditorProvider() {
     return () -> {

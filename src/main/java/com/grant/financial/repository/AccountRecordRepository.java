@@ -12,23 +12,69 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.querydsl.QuerydslPredicateExecutor;
 import org.springframework.data.repository.query.Param;
 
+/** 介面說明。 */
 public interface AccountRecordRepository
     extends JpaRepository<AccountRecord, Long>,
         QuerydslPredicateExecutor<AccountRecord>,
         org.springframework.data.jpa.repository.JpaSpecificationExecutor<AccountRecord> {
 
+  /**
+   * 方法說明。
+   *
+   * @param uid 參數 uid
+   * @return 傳回 Optional<AccountRecord>
+   */
   Optional<AccountRecord> findByUid(UUID uid);
 
+  /**
+   * 方法說明。
+   *
+   * @param accountNo 參數 accountNo
+   * @param pageable 參數 pageable
+   * @return 傳回 Page<AccountRecord>
+   */
   Page<AccountRecord> findByAccountNo(String accountNo, Pageable pageable);
 
+  /**
+   * 方法說明。
+   *
+   * @param accountNo 參數 accountNo
+   * @param status 參數 status
+   * @return 傳回 List<AccountRecord>
+   */
   List<AccountRecord> findByAccountNoAndStatus(String accountNo, Integer status);
 
+  /**
+   * 方法說明。
+   *
+   * @param accountNo 參數 accountNo
+   * @return 傳回 List<AccountRecord>
+   */
   List<AccountRecord> findByAccountNo(String accountNo);
 
+  /**
+   * 方法說明。
+   *
+   * @param txId 參數 txId
+   * @return 傳回 List<AccountRecord>
+   */
   List<AccountRecord> findByTxId(String txId);
 
+  /**
+   * 方法說明。
+   *
+   * @param batchId 參數 batchId
+   * @param status 參數 status
+   * @return 傳回 List<AccountRecord>
+   */
   List<AccountRecord> findByBatchIdAndStatus(String batchId, Integer status);
 
+  /**
+   * 方法說明。
+   *
+   * @param accountNo 參數 accountNo
+   * @return 傳回 BigDecimal
+   */
   @Query(
       "SELECT COALESCE(SUM(ar.amount), 0) FROM AccountRecord ar WHERE ar.accountNo = :accountNo AND ar.status = 0")
   BigDecimal calculateBalance(@Param("accountNo") String accountNo);
@@ -45,6 +91,14 @@ public interface AccountRecordRepository
       nativeQuery = true)
   List<AccountRecord> lockActiveRecordsByAccountNo(@Param("accountNo") String accountNo);
 
+  /**
+   * 方法說明。
+   *
+   * @param accountNo 參數 accountNo
+   * @param startDate 參數 startDate
+   * @param endDate 參數 endDate
+   * @return 傳回 com.grant.financial.dto.StatisticsResponse
+   */
   @Query(
       "SELECT new com.grant.financial.dto.StatisticsResponse("
           + "COALESCE(SUM(CASE WHEN ar.amount > 0 THEN ar.amount ELSE 0 END), 0), "

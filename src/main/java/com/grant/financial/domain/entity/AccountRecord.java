@@ -8,6 +8,7 @@ import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.envers.Audited;
 
+/** 類別說明。 */
 @Getter
 @Setter
 @Entity
