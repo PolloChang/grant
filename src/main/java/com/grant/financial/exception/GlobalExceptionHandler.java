@@ -9,7 +9,6 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
 /** 類別說明。 */
-=======
 @Slf4j
 @ControllerAdvice
 public class GlobalExceptionHandler {

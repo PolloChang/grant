@@ -103,10 +103,13 @@ class UserManagementServiceTest {
   @Test
   void should_ThrowOptimisticLockException_When_UpdateWithWrongVersion() {
     UpdateUserRequest request =
-        new UpdateUserRequest(testUid.toString(), 2L, Set.of("ROLE_ADMIN"), "newpassword"); // Wrong version
+        new UpdateUserRequest(
+            testUid.toString(), 2L, Set.of("ROLE_ADMIN"), "newpassword"); // Wrong version
     when(userRepository.findByUid(testUid)).thenReturn(Optional.of(testUser));
 
-    assertThrows(ObjectOptimisticLockingFailureException.class, () -> userManagementService.updateUser(request));
+    assertThrows(
+        ObjectOptimisticLockingFailureException.class,
+        () -> userManagementService.updateUser(request));
     verify(userRepository, never()).save(any(User.class));
   }
 
@@ -127,7 +130,9 @@ class UserManagementServiceTest {
     DisableUserRequest request = new DisableUserRequest(testUid.toString(), 1L, "Left company");
     when(userRepository.findByUid(testUid)).thenReturn(Optional.of(testUser));
 
-    assertThrows(IllegalArgumentException.class, () -> userManagementService.disableUser(request, "testuser"));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> userManagementService.disableUser(request, "testuser"));
     verify(userRepository, never()).save(any(User.class));
   }
 
