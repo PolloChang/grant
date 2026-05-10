@@ -18,6 +18,4 @@ spring:
     baseline-on-migrate: true
 
 logging:
-  level:
-    root: INFO
-    com.grant.financial: INFO
+  config: "${CATALINA_BASE}/grant/WEB-INF/classes/logback-prod.xml"
