@@ -43,3 +43,4 @@ grant
 codeql-*
 grant-codeql-db/
 *.diff
+.antigravity.yaml
