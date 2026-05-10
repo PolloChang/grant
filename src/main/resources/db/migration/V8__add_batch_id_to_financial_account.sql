@@ -1,0 +1,1 @@
+ALTER TABLE financial_account ADD COLUMN batch_id VARCHAR(255);

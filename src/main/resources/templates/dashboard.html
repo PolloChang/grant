@@ -6,15 +6,22 @@
     <meta name="_csrf" th:content="${_csrf.token}"/>
     <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
     <title>Dashboard - Financial Management System</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script th:src="@{/js/theme-switcher.js}"></script>
 </head>
 <body>
     <nav class="navbar">
         <div class="nav-brand">Grant Financial</div>
         <div class="nav-user">
-            <a th:href="@{/admin/users}" sec:authorize="hasRole('ORG_ADMIN')" class="btn btn-sm btn-outline" style="margin-right:0.75rem;">👥 User Mgmt</a>
+            <button class="btn btn-sm btn-outline theme-toggle" onclick="toggleTheme()" style="margin-right: 0.5rem; padding: 0.5rem; min-width: 40px;">
+                <i data-lucide="moon" style="width: 18px; height: 18px;"></i>
+            </button>
+            <a th:href="@{/admin/users}" sec:authorize="hasRole('ORG_ADMIN')" class="btn btn-sm btn-outline" style="margin-right:0.75rem; display: flex; align-items: center; gap: 0.5rem;">
+                <i data-lucide="users" style="width: 16px; height: 16px;"></i> User Mgmt
+            </a>
             <span class="user-greeting">Hello, <span sec:authentication="name">User</span></span>
             <span class="user-role badge" sec:authentication="principal.authorities">ROLE_USER</span>
             <form th:action="@{/logout}" method="post" class="inline-form">
@@ -42,10 +49,12 @@
 
         <div class="cards-grid">
             <div class="card stat-card">
-                <div class="card-icon wallet-icon">💰</div>
+                <div class="card-icon wallet-icon">
+                    <i data-lucide="wallet" style="width: 32px; height: 32px; color: var(--success-color);"></i>
+                </div>
                 <div class="card-content">
                     <h3>Balance</h3>
-                    <p id="currentBalance" style="font-size: 1.5rem; font-weight: 700;">0.00</p>
+                    <p id="currentBalance" class="balance-amount">0.00</p>
                     <div class="mt-3">
                         <button class="btn btn-sm btn-primary" onclick="openTransactionModal('deposit')">Income</button>
                         <button class="btn btn-sm btn-outline" onclick="openTransactionModal('withdraw')">Expense</button>
@@ -55,33 +64,37 @@
             </div>
 
             <div class="card stat-card" sec:authorize="hasAnyRole('FINANCE_ADMIN', 'ORG_ADMIN')">
-                <div class="card-icon admin-icon">🛡️</div>
+                <div class="card-icon admin-icon">
+                    <i data-lucide="shield-check" style="width: 32px; height: 32px; color: var(--primary-color);"></i>
+                </div>
                 <div class="card-content">
                     <h3>Admin Controls</h3>
-                    <p>Manage organizations and system wide settings.</p>
+                    <p>Manage organizations and system settings.</p>
                     <a th:href="@{/admin/accounts}" class="btn btn-primary mt-3">Go to Admin Portal</a>
                 </div>
             </div>
 
             <div class="card stat-card">
-                <div class="card-icon upload-icon">📄</div>
+                <div class="card-icon upload-icon">
+                    <i data-lucide="file-spreadsheet" style="width: 32px; height: 32px; color: #5856D6;"></i>
+                </div>
                 <div class="card-content">
                     <h3>Excel Import</h3>
-                    <p>Upload batch transactions for staging and atomic commit.</p>
+                    <p>Upload batch transactions for atomic commit.</p>
                     <div class="mt-3">
-                        <a href="/api/v1/transactions/export" class="btn btn-sm btn-secondary">Download Template</a>
-                        <button class="btn btn-sm btn-primary" onclick="document.getElementById('excelFileInput').click()">Upload Data</button>
+                        <a href="/api/v1/transactions/export" class="btn btn-sm btn-secondary">Template</a>
+                        <button class="btn btn-sm btn-primary" onclick="document.getElementById('excelFileInput').click()">Upload</button>
                         <input type="file" id="excelFileInput" style="display: none;" accept=".xlsx, .xls" onchange="uploadExcel(this)">
                     </div>
                 </div>
             </div>
         </div>
         
-        <section class="statistics-section" style="margin-top: 2rem; margin-bottom: 2rem;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-                <h3>Income vs Expense</h3>
+        <section class="statistics-section" style="margin-top: 3rem; margin-bottom: 3rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h3 style="font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em;">Income vs Expense</h3>
                 <div class="date-filter-container">
-                    <select id="dateRangeSelector" class="account-selector" onchange="loadStatistics()" style="background: rgba(15,23,42,0.7); border: 1px solid rgba(255,255,255,0.1); border-radius: 0.4rem; padding: 0.4rem; color: #f1f5f9;">
+                    <select id="dateRangeSelector" class="account-selector" onchange="loadStatistics()">
                         <option value="all">All Time</option>
                         <option value="weekly">This Week</option>
                         <option value="monthly">This Month</option>
@@ -89,8 +102,8 @@
                     </select>
                 </div>
             </div>
-            <div class="card stat-card" style="display: flex; justify-content: center; padding: 1.5rem; background: rgba(30, 41, 59, 0.7); border: 1px solid rgba(255,255,255,0.1);">
-                <div style="width: 100%; max-width: 300px; height: 300px; position: relative;">
+            <div class="card" style="display: flex; justify-content: center; padding: 2rem;">
+                <div style="width: 100%; max-width: 350px; height: 350px; position: relative;">
                     <canvas id="statsChart"></canvas>
                 </div>
             </div>
@@ -113,5 +126,8 @@
 
     <script th:src="@{/js/accounts.js}"></script>
     <script th:src="@{/js/transactions.js}"></script>
+    <script>
+        lucide.createIcons();
+    </script>
 </body>
 </html>
