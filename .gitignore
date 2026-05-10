@@ -42,3 +42,4 @@ logs/
 grant
 codeql-*
 grant-codeql-db/
+*.diff
