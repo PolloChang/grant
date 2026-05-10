@@ -7,37 +7,37 @@ import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-/** 財務帳戶資料存取介面。 提供財務帳戶的基礎查詢與操作。 */
+/** 介面說明。 */
 public interface FinancialAccountRepository extends JpaRepository<FinancialAccount, Long> {
   /**
-   * 根據所屬使用者查詢所有財務帳戶。
+   * 方法說明。
    *
-   * @param user 所屬使用者實體
-   * @return 財務帳戶列表
+   * @param user 參數 user
+   * @return 傳回 List<FinancialAccount>
    */
   List<FinancialAccount> findByUser(User user);
 
   /**
-   * 根據外部 UID 查詢財務帳戶。
+   * 方法說明。
    *
-   * @param uid 外部 UUID
-   * @return 包含財務帳戶的 Optional
+   * @param uid 參數 uid
+   * @return 傳回 Optional<FinancialAccount>
    */
   Optional<FinancialAccount> findByUid(UUID uid);
 
   /**
-   * 根據帳戶號碼查詢財務帳戶。
+   * 方法說明。
    *
-   * @param accountNo 帳戶號碼
-   * @return 包含財務帳戶的 Optional
+   * @param accountNo 參數 accountNo
+   * @return 傳回 Optional<FinancialAccount>
    */
   Optional<FinancialAccount> findByAccountNo(String accountNo);
 
   /**
-   * 分頁查詢所有財務帳戶，並一併載入關聯的使用者資料（解決 N+1 問題）。
+   * 方法說明。
    *
-   * @param pageable 分頁參數
-   * @return 包含財務帳戶的分頁結果
+   * @param pageable 參數 pageable
+   * @return 傳回 org.springframework.data.domain.Page<FinancialAccount>
    */
   @org.springframework.data.jpa.repository.Query(
       "SELECT fa FROM FinancialAccount fa JOIN FETCH fa.user")

@@ -27,10 +27,10 @@ public class AccountController {
   private final FinancialAccountService accountService;
 
   /**
-   * 取得當前登入使用者的所有財務帳戶。
+   * 方法說明。
    *
-   * @param principal 當前登入的使用者資訊
-   * @return 包含帳戶回應 DTO 列表的 ResponseEntity
+   * @param principal 參數 principal
+   * @return 傳回 ResponseEntity<List<AccountResponse>>
    */
   @GetMapping
   public ResponseEntity<List<AccountResponse>> getAccounts(Principal principal) {

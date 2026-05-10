@@ -10,7 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** 財務帳戶業務邏輯服務。 提供帳戶的新增、修改、查詢等功能。 */
+/** 類別說明。 */
 @Service
 @RequiredArgsConstructor
 public class FinancialAccountService {
@@ -19,11 +19,10 @@ public class FinancialAccountService {
   private final UserRepository userRepository;
 
   /**
-   * 根據使用者名稱取得其所有財務帳戶。
+   * 方法說明。
    *
-   * @param username 使用者名稱
-   * @return 財務帳戶列表
-   * @throws RuntimeException 若找不到使用者
+   * @param username 參數 username
+   * @return 傳回 List<FinancialAccount>
    */
   @Transactional(readOnly = true)
   public List<FinancialAccount> getAccountsByUser(String username) {
@@ -35,13 +34,12 @@ public class FinancialAccountService {
   }
 
   /**
-   * 為指定使用者建立新的財務帳戶。
+   * 方法說明。
    *
-   * @param username 使用者名稱
-   * @param accountName 帳戶名稱
-   * @param currency 帳戶幣別
-   * @return 建立完成的財務帳戶
-   * @throws RuntimeException 若找不到使用者
+   * @param username 參數 username
+   * @param accountName 參數 accountName
+   * @param currency 參數 currency
+   * @return 傳回 FinancialAccount
    */
   @Transactional
   public FinancialAccount createAccount(String username, String accountName, String currency) {
@@ -62,12 +60,11 @@ public class FinancialAccountService {
   }
 
   /**
-   * 根據 UID 更新帳戶名稱。
+   * 方法說明。
    *
-   * @param uid 帳戶的外部 UUID 識別碼
-   * @param accountName 新的帳戶名稱
-   * @return 更新後的財務帳戶
-   * @throws RuntimeException 若找不到指定的帳戶
+   * @param uid 參數 uid
+   * @param accountName 參數 accountName
+   * @return 傳回 FinancialAccount
    */
   @Transactional
   public FinancialAccount updateAccount(UUID uid, String accountName) {
@@ -80,11 +77,10 @@ public class FinancialAccountService {
   }
 
   /**
-   * 檢查指定使用者是否擁有至少一個帳戶。
+   * 方法說明。
    *
-   * @param username 使用者名稱
-   * @return 若有帳戶則回傳 true，否則回傳 false
-   * @throws RuntimeException 若找不到使用者
+   * @param username 參數 username
+   * @return 傳回 boolean
    */
   @Transactional(readOnly = true)
   public boolean hasAccounts(String username) {
@@ -96,10 +92,10 @@ public class FinancialAccountService {
   }
 
   /**
-   * 取得系統內所有財務帳戶的分頁資料。
+   * 方法說明。
    *
-   * @param pageable 分頁參數
-   * @return 包含所有財務帳戶的分頁結果
+   * @param pageable 參數 pageable
+   * @return 傳回 org.springframework.data.domain.Page<FinancialAccount>
    */
   @Transactional(readOnly = true)
   public org.springframework.data.domain.Page<FinancialAccount> getAllAccounts(
@@ -108,9 +104,9 @@ public class FinancialAccountService {
   }
 
   /**
-   * 取得所有帳戶號碼與帳戶名稱的對應表。
+   * 方法說明。
    *
-   * @return 帳號與帳戶名稱的 Map 集合
+   * @return 傳回 java.util.Map<String, String>
    */
   @Transactional(readOnly = true)
   public java.util.Map<String, String> getAccountNoToNameMap() {

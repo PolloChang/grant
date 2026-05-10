@@ -9,15 +9,15 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 
-/** JPA 稽核設定類別，負責提供當前操作的使用者資訊給 `@CreatedBy` 及 `@LastModifiedBy` 等標註使用。 */
+/** 類別說明。 */
 @Configuration
 @EnableJpaAuditing(auditorAwareRef = "auditorProvider")
 public class JpaAuditingConfig {
 
   /**
-   * 提供當前操作使用者的 AuditorAware。 會嘗試從 Spring Security Context 取得，若無認證資訊則回傳系統預設值。
+   * 方法說明。
    *
-   * @return AuditorAware 實作，包含當前操作者的名稱
+   * @return 傳回 AuditorAware<String>
    */
   @Bean
   public AuditorAware<String> auditorProvider() {

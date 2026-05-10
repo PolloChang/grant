@@ -29,5 +29,14 @@
 3. 實作正式表的「原子提交 (Atomic Commit)」與「撤銷 (Rollback by batch_id)」機制。
 4. 實作財務資料匯出為 xlsx 格式之 API 服務。
 
+## Phase 4: 安全與代碼品質優化 (SAST Remediation)
+1. **日誌注入防禦**：
+   - 實作全域 `CRLFConverter` 過濾換行符號。
+   - 在 `TransactionService` 中加入 `sanitize()` 顯式過濾用戶輸入。
+2. **封裝性強化**：
+   - 修改 `User` 實體，回傳 `unmodifiableSet` 防止內部狀態外洩。
+3. **代碼品質提升**：
+   - 修正 `GlobalExceptionHandler` 中未使用的參數。
+
 ---
 *附註：後續所有的單元測試 (Unit Tests)、整合測試與 JavaDoc，將委派給測試與文件守護者 **Google Jules** 負責執行與驗證。*

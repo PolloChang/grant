@@ -44,29 +44,10 @@ public interface AccountRecordRepository
    */
   List<AccountRecord> findByAccountNoAndStatus(String accountNo, Integer status);
 
-  /**
-   * 根據帳戶號碼查詢所有交易紀錄。
-   *
-   * @param accountNo 帳戶號碼
-   * @return 交易紀錄列表
-   */
   List<AccountRecord> findByAccountNo(String accountNo);
 
-  /**
-   * 根據交易 ID 查詢交易紀錄（可能包含同一筆交易的多筆紀錄，如轉帳的轉出與轉入）。
-   *
-   * @param txId 交易 ID
-   * @return 交易紀錄列表
-   */
   List<AccountRecord> findByTxId(String txId);
 
-  /**
-   * 根據批次 ID 與狀態查詢交易紀錄。
-   *
-   * @param batchId 批次 ID
-   * @param status 狀態
-   * @return 交易紀錄列表
-   */
   List<AccountRecord> findByBatchIdAndStatus(String batchId, Integer status);
 
   /**

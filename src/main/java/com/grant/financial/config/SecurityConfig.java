@@ -11,18 +11,18 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
-/** 系統安全設定類別，配置 Spring Security。 */
+/** 類別說明。 */
 @Configuration
 @EnableWebSecurity
 @org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity
 public class SecurityConfig {
 
   /**
-   * 設定安全過濾鏈，定義不同路徑的存取權限規則與登入/登出行為。
+   * 方法說明。
    *
-   * @param http HttpSecurity 實例
-   * @return SecurityFilterChain 實例
-   * @throws Exception 設定過程中發生的異常
+   * @param http 參數 http
+   * @return 傳回 SecurityFilterChain
+   * @throws Exception 例外 Exception
    */
   @Bean
   public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -52,9 +52,9 @@ public class SecurityConfig {
   }
 
   /**
-   * 提供密碼加密器，採用 BCrypt 加密演算法。
+   * 方法說明。
    *
-   * @return PasswordEncoder 實例
+   * @return 傳回 PasswordEncoder
    */
   @Bean
   public PasswordEncoder passwordEncoder() {
@@ -62,11 +62,11 @@ public class SecurityConfig {
   }
 
   /**
-   * 提供身份驗證管理器，結合自訂的使用者詳情服務與密碼加密器。
+   * 方法說明。
    *
-   * @param userDetailsService 自訂的 UserDetailsService 實例
-   * @param passwordEncoder 密碼加密器實例
-   * @return AuthenticationManager 實例
+   * @param userDetailsService 參數 userDetailsService
+   * @param passwordEncoder 參數 passwordEncoder
+   * @return 傳回 AuthenticationManager
    */
   @Bean
   public AuthenticationManager authenticationManager(

@@ -9,7 +9,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
-/** 網頁前端控制器。 負責處理系統的畫面路由與導向。 */
+/** 類別說明。 */
 @Controller
 @RequiredArgsConstructor
 public class WebController {
@@ -17,9 +17,9 @@ public class WebController {
   private final FinancialAccountService accountService;
 
   /**
-   * 登入頁面路由。
+   * 方法說明。
    *
-   * @return 登入頁面視圖名稱
+   * @return 傳回 String
    */
   @GetMapping("/login")
   public String login() {
@@ -27,10 +27,10 @@ public class WebController {
   }
 
   /**
-   * 首頁 (Dashboard) 路由。 若使用者尚未建立任何帳戶，將被導向至新手引導頁面。
+   * 方法說明。
    *
-   * @param principal 當前登入的使用者資訊
-   * @return 首頁視圖名稱或重導向至新手引導頁
+   * @param principal 參數 principal
+   * @return 傳回 String
    */
   @GetMapping("/")
   public String dashboard(Principal principal) {
@@ -41,10 +41,10 @@ public class WebController {
   }
 
   /**
-   * 新手引導頁面路由。 若使用者已建立帳戶，將被重導向至首頁。
+   * 方法說明。
    *
-   * @param principal 當前登入的使用者資訊
-   * @return 新手引導頁面視圖名稱或重導向至首頁
+   * @param principal 參數 principal
+   * @return 傳回 String
    */
   @GetMapping("/onboarding")
   public String onboarding(Principal principal) {
@@ -54,12 +54,7 @@ public class WebController {
     return "onboarding";
   }
 
-  /**
-   * 使用者管理後台頁面路由，僅限 ROLE_ORG_ADMIN 存取。
-   *
-   * @param model Spring MVC 的 Model，用於傳遞可用角色列表至前端
-   * @return 使用者管理頁面視圖名稱
-   */
+  /** 使用者管理後台頁面，限 ROLE_ORG_ADMIN 存取。 */
   @GetMapping("/admin/users")
   @PreAuthorize("hasRole('ORG_ADMIN')")
   public String userManagementPage(Model model) {
@@ -69,9 +64,9 @@ public class WebController {
   }
 
   /**
-   * 帳戶管理後台頁面路由，限 ROLE_FINANCE_ADMIN 或 ROLE_ORG_ADMIN 存取。
+   * 方法說明。
    *
-   * @return 帳戶管理頁面視圖名稱
+   * @return 傳回 String
    */
   @GetMapping("/admin/accounts")
   @PreAuthorize("hasAnyRole('FINANCE_ADMIN', 'ORG_ADMIN')")

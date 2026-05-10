@@ -16,7 +16,7 @@ import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** 交易紀錄業務邏輯服務。 負責處理資金的存入、提領、轉帳及相關查詢操作。 */
+/** 類別說明。 */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -24,35 +24,23 @@ public class TransactionService {
 
   private final AccountRecordRepository accountRecordRepository;
 
-  /**
-   * 計算指定帳戶的可用餘額。
-   *
-   * @param accountNo 帳戶號碼
-   * @return 帳戶可用餘額
-   */
+  /** 計算帳戶當前餘額 */
   @Transactional(readOnly = true)
   public BigDecimal getBalance(String accountNo) {
     return accountRecordRepository.calculateBalance(accountNo);
   }
 
-  /**
-   * 根據帳戶號碼取得交易紀錄的分頁資料。
-   *
-   * @param accountNo 帳戶號碼
-   * @param pageable 分頁參數
-   * @return 交易紀錄的分頁結果
-   */
+  /** 查詢帳戶明細 (分頁) */
   @Transactional(readOnly = true)
   public Page<AccountRecord> getTransactionsByAccount(String accountNo, Pageable pageable) {
     return accountRecordRepository.findByAccountNo(accountNo, pageable);
   }
 
   /**
-   * 根據外部 UID 取得單筆交易紀錄。
+   * 方法說明。
    *
-   * @param uid 交易的外部 UUID 識別碼
-   * @return 交易紀錄
-   * @throws IllegalArgumentException 若找不到指定的交易紀錄
+   * @param uid 參數 uid
+   * @return 傳回 AccountRecord
    */
   @Transactional(readOnly = true)
   public AccountRecord getTransaction(UUID uid) {
@@ -61,16 +49,7 @@ public class TransactionService {
         .orElseThrow(() -> new IllegalArgumentException("Record not found for uid: " + uid));
   }
 
-  /**
-   * 存款操作 (新增正向紀錄)。
-   *
-   * @param accountNo 帳戶號碼
-   * @param amount 存款金額，必須為正數
-   * @param currency 存款幣別
-   * @param description 存款備註
-   * @return 存款成功後建立的交易紀錄
-   * @throws IllegalArgumentException 若存款金額不為正數
-   */
+  /** 存款 (新增正向紀錄) */
   @Transactional(rollbackFor = Exception.class)
   public AccountRecord deposit(
       String accountNo, BigDecimal amount, String currency, String description) {
@@ -86,21 +65,11 @@ public class TransactionService {
     record.setTxId("TX-" + UUID.randomUUID().toString());
     record.setStatus(0); // 0: Active
 
-    log.info("Deposit {} {} to account {}", amount, currency, accountNo);
+    log.info("Deposit {} {} to account {}", amount, sanitize(currency), sanitize(accountNo));
     return accountRecordRepository.save(record);
   }
 
-  /**
-   * 提款操作 (新增負向紀錄)。
-   *
-   * @param accountNo 帳戶號碼
-   * @param amount 提款金額，必須為正數
-   * @param currency 提款幣別
-   * @param description 提款備註
-   * @return 提款成功後建立的交易紀錄
-   * @throws IllegalArgumentException 若提款金額不為正數
-   * @throws InsufficientFundsException 若帳戶餘額不足
-   */
+  /** 提款 (新增負向紀錄) */
   @Transactional(rollbackFor = Exception.class)
   public AccountRecord withdraw(
       String accountNo, BigDecimal amount, String currency, String description) {
@@ -124,21 +93,11 @@ public class TransactionService {
     record.setTxId("TX-" + UUID.randomUUID().toString());
     record.setStatus(0);
 
-    log.info("Withdraw {} {} from account {}", amount, currency, accountNo);
+    log.info("Withdraw {} {} from account {}", amount, sanitize(currency), sanitize(accountNo));
     return accountRecordRepository.save(record);
   }
 
-  /**
-   * 原子性轉帳操作。
-   *
-   * @param fromAccount 轉出帳戶號碼
-   * @param toAccount 轉入帳戶號碼
-   * @param amount 轉帳金額，必須為正數
-   * @param currency 轉帳幣別
-   * @return 系統產生的交易編號 (txId)
-   * @throws IllegalArgumentException 若轉帳金額不為正數
-   * @throws InsufficientFundsException 若轉出帳戶餘額不足
-   */
+  /** 原子性轉帳 */
   @Transactional(rollbackFor = Exception.class)
   public String transfer(String fromAccount, String toAccount, BigDecimal amount, String currency) {
     if (amount.compareTo(BigDecimal.ZERO) <= 0) {
@@ -178,19 +137,14 @@ public class TransactionService {
     log.info(
         "Transferred {} {} from {} to {}. TxId: {}",
         amount,
-        currency,
-        fromAccount,
-        toAccount,
-        txId);
+        sanitize(currency),
+        sanitize(fromAccount),
+        sanitize(toAccount),
+        sanitize(txId));
     return txId;
   }
 
-  /**
-   * 沖銷 (Reversal) 操作。 傳入原始的 txId 進行整筆交易的沖銷。
-   *
-   * @param txId 欲沖銷的交易編號
-   * @throws TransactionReversalException 若找不到對應的交易，或是交易已處於非活躍狀態
-   */
+  /** 沖銷 (Reversal) - 傳入原始的 txId 進行整筆交易的沖銷 */
   @Transactional(rollbackFor = Exception.class)
   public void reverseTransaction(String txId) {
     List<AccountRecord> records = accountRecordRepository.findByTxId(txId);
@@ -218,19 +172,14 @@ public class TransactionService {
       reversalRecord.setStatus(0); // 新紀錄生效
       accountRecordRepository.save(reversalRecord);
 
-      log.info("Reversed record id {} for account {}", oldRecord.getId(), oldRecord.getAccountNo());
+      log.info(
+          "Reversed record id {} for account {}",
+          oldRecord.getId(),
+          sanitize(oldRecord.getAccountNo()));
     }
   }
 
-  /**
-   * 原子性修改交易紀錄。 採用沖銷原紀錄並建立新紀錄的方式來修改交易。
-   *
-   * @param uid 欲修改紀錄的外部 UUID
-   * @param request 包含新金額、幣別、描述及樂觀鎖版本號的修改請求
-   * @return 修改後建立的新交易紀錄
-   * @throws IllegalArgumentException 若找不到紀錄、紀錄非活躍狀態或屬於複雜拆分交易
-   * @throws ObjectOptimisticLockingFailureException 若版本號不符發生併發修改衝突
-   */
+  /** 原子性修改紀錄 */
   @Transactional(rollbackFor = Exception.class)
   public AccountRecord updateTransaction(UUID uid, AtomicUpdateRequest request) {
     AccountRecord oldRecord =
@@ -286,17 +235,20 @@ public class TransactionService {
       accountRecordRepository.save(otherNew);
     }
 
-    log.info("Updated transaction group {} with new txId {}", oldRecord.getTxId(), newTxId);
+    log.info(
+        "Updated transaction group {} with new txId {}",
+        sanitize(oldRecord.getTxId()),
+        sanitize(newTxId));
     return saved;
   }
 
   /**
-   * 取得所有交易紀錄的分頁資料，支援多條件查詢。
+   * 方法說明。
    *
-   * @param accountNo 帳戶號碼 (模糊查詢)
-   * @param minAmount 最小交易金額限制
-   * @param pageable 分頁參數
-   * @return 符合條件的交易紀錄分頁結果
+   * @param accountNo 參數 accountNo
+   * @param minAmount 參數 minAmount
+   * @param pageable 參數 pageable
+   * @return 傳回 org.springframework.data.domain.Page<AccountRecord>
    */
   @Transactional(readOnly = true)
   public org.springframework.data.domain.Page<AccountRecord> getAllTransactions(
@@ -318,28 +270,17 @@ public class TransactionService {
     return accountRecordRepository.findAll(spec, pageable);
   }
 
-  /**
-   * 將批次匯入的交易紀錄暫存至資料庫。
-   *
-   * @param records 匯入的交易紀錄列表
-   * @return 批次匯入代碼 (batchId)
-   */
+  /** Phase 3: Staging Import */
   @Transactional(rollbackFor = Exception.class)
   public String stageImport(List<AccountRecord> records) {
     if (records == null || records.isEmpty()) return null;
     String batchId = records.get(0).getBatchId();
     accountRecordRepository.saveAll(records);
-    log.info("Staged {} records for batch {}", records.size(), batchId);
+    log.info("Staged {} records for batch {}", records.size(), sanitize(batchId));
     return batchId;
   }
 
-  /**
-   * 提交暫存的批次匯入紀錄，使其正式生效。
-   *
-   * @param batchId 批次匯入代碼
-   * @return 成功啟用的紀錄筆數
-   * @throws IllegalArgumentException 若找不到對應的暫存紀錄
-   */
+  /** Phase 3: Atomic Commit */
   @Transactional(rollbackFor = Exception.class)
   public int commitBatch(String batchId) {
     List<AccountRecord> stagingRecords = accountRecordRepository.findByBatchIdAndStatus(batchId, 2);
@@ -355,7 +296,10 @@ public class TransactionService {
             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
     if (totalTransferBalance.compareTo(BigDecimal.ZERO) != 0) {
-      log.warn("Transfers in batch {} do not sum to 0. Diff: {}", batchId, totalTransferBalance);
+      log.warn(
+          "Transfers in batch {} do not sum to 0. Diff: {}",
+          sanitize(batchId),
+          totalTransferBalance);
       // We don't throw exception here to allow partial commits or correction later as per Phase 3
       // IT
     }
@@ -366,28 +310,27 @@ public class TransactionService {
       count++;
     }
     accountRecordRepository.saveAll(stagingRecords);
-    log.info("Committed batch {}: {} records activated", batchId, count);
+    log.info("Committed batch {}: {} records activated", sanitize(batchId), count);
     return count;
   }
 
-  /**
-   * 回滾 (刪除) 暫存的批次匯入紀錄。
-   *
-   * @param batchId 批次匯入代碼
-   */
+  /** Phase 3: Rollback Batch */
   @Transactional(rollbackFor = Exception.class)
   public void rollbackBatch(String batchId) {
     List<AccountRecord> stagingRecords = accountRecordRepository.findByBatchIdAndStatus(batchId, 2);
     accountRecordRepository.deleteAll(stagingRecords);
-    log.info("Rolled back batch {}: deleted {} staging records", batchId, stagingRecords.size());
+    log.info(
+        "Rolled back batch {}: deleted {} staging records",
+        sanitize(batchId),
+        stagingRecords.size());
   }
 
   /**
-   * 取得符合條件的所有交易紀錄列表（不分頁）。
+   * 方法說明。
    *
-   * @param accountNo 帳戶號碼 (模糊查詢)
-   * @param minAmount 最小交易金額限制
-   * @return 符合條件的交易紀錄列表
+   * @param accountNo 參數 accountNo
+   * @param minAmount 參數 minAmount
+   * @return 傳回 List<AccountRecord>
    */
   @Transactional(readOnly = true)
   public List<AccountRecord> getAllTransactionsList(String accountNo, BigDecimal minAmount) {
@@ -409,16 +352,21 @@ public class TransactionService {
   }
 
   /**
-   * 計算特定帳戶與時間範圍內的統計數據。
+   * 方法說明。
    *
-   * @param accountNo 帳戶號碼
-   * @param startDate 開始時間
-   * @param endDate 結束時間
-   * @return 包含總收入與總支出的統計數據回應
+   * @param accountNo 參數 accountNo
+   * @param startDate 參數 startDate
+   * @param endDate 參數 endDate
+   * @return 傳回 com.grant.financial.dto.StatisticsResponse
    */
   @Transactional(readOnly = true)
   public com.grant.financial.dto.StatisticsResponse getStatistics(
       String accountNo, java.time.LocalDateTime startDate, java.time.LocalDateTime endDate) {
     return accountRecordRepository.calculateStatistics(accountNo, startDate, endDate);
+  }
+
+  private String sanitize(Object input) {
+    if (input == null) return "null";
+    return input.toString().replaceAll("[\n\r]", "_");
   }
 }

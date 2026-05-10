@@ -20,7 +20,7 @@ import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.stereotype.Service;
 
-/** Excel 處理服務。 負責處理交易紀錄的 Excel 檔案匯入與匯出。 */
+/** 類別說明。 */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -29,13 +29,12 @@ public class ExcelProcessingService {
   private final FinancialAccountService accountService;
 
   /**
-   * 解析 Excel 檔案並轉換為帳戶交易紀錄列表。
+   * 方法說明。
    *
-   * @param is Excel 檔案的輸入串流
-   * @param batchId 批次匯入代碼
-   * @param username 操作者帳號
-   * @return 解析後的帳戶交易紀錄列表
-   * @throws RuntimeException 解析過程中發生的異常
+   * @param is 參數 is
+   * @param batchId 參數 batchId
+   * @param username 參數 username
+   * @return 傳回 List<AccountRecord>
    */
   public List<AccountRecord> parseExcel(InputStream is, String batchId, String username) {
     List<FinancialAccount> userAccounts = accountService.getAccountsByUser(username);
@@ -148,12 +147,11 @@ public class ExcelProcessingService {
   }
 
   /**
-   * 將帳戶交易紀錄列表匯出為 Excel 檔案。
+   * 方法說明。
    *
-   * @param records 帳戶交易紀錄列表
-   * @param accountNames 帳戶號碼與名稱的對應表
-   * @return Excel 檔案的位元組陣列
-   * @throws RuntimeException 匯出過程中發生的異常
+   * @param records 參數 records
+   * @param accountNames 參數 accountNames
+   * @return 傳回 byte[]
    */
   public byte[] exportExcel(
       List<AccountRecord> records, java.util.Map<String, String> accountNames) {
