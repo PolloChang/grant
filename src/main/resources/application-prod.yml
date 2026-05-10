@@ -18,4 +18,4 @@ spring:
     baseline-on-migrate: true
 
 logging:
-  config: "${CATALINA_BASE}/grant/WEB-INF/classes/logback-prod.xml"
+  config: "${WEBAPP_BASE}/grant/WEB-INF/classes/logback-prod.xml"
