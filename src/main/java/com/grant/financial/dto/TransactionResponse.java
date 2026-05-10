@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+/** 紀錄說明。 */
 public record TransactionResponse(
     UUID uid,
     String txId,

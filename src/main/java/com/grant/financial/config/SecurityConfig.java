@@ -11,11 +11,19 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
+/** 類別說明。 */
 @Configuration
 @EnableWebSecurity
 @org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity
 public class SecurityConfig {
 
+  /**
+   * 方法說明。
+   *
+   * @param http 參數 http
+   * @return 傳回 SecurityFilterChain
+   * @throws Exception 例外 Exception
+   */
   @Bean
   public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
     http.authorizeHttpRequests(
@@ -43,11 +51,23 @@ public class SecurityConfig {
     return http.build();
   }
 
+  /**
+   * 方法說明。
+   *
+   * @return 傳回 PasswordEncoder
+   */
   @Bean
   public PasswordEncoder passwordEncoder() {
     return new BCryptPasswordEncoder();
   }
 
+  /**
+   * 方法說明。
+   *
+   * @param userDetailsService 參數 userDetailsService
+   * @param passwordEncoder 參數 passwordEncoder
+   * @return 傳回 AuthenticationManager
+   */
   @Bean
   public AuthenticationManager authenticationManager(
       CustomUserDetailsService userDetailsService, PasswordEncoder passwordEncoder) {

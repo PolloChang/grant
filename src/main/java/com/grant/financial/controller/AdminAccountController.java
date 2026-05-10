@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/** 類別說明。 */
 @RestController
 @RequestMapping("/api/v1/admin")
 @PreAuthorize("hasAnyRole('FINANCE_ADMIN', 'ORG_ADMIN')")
@@ -25,12 +26,26 @@ public class AdminAccountController {
   private final TransactionService transactionService;
   private final com.grant.financial.service.ExcelProcessingService excelService;
 
+  /**
+   * 方法說明。
+   *
+   * @param pageable 參數 pageable
+   * @return 傳回 ResponseEntity<Page<AdminAccountResponse>>
+   */
   @GetMapping("/accounts")
   public ResponseEntity<Page<AdminAccountResponse>> getAllAccounts(Pageable pageable) {
     Page<FinancialAccount> accounts = accountService.getAllAccounts(pageable);
     return ResponseEntity.ok(accounts.map(this::mapToAdminResponse));
   }
 
+  /**
+   * 方法說明。
+   *
+   * @param accountNo 參數 accountNo
+   * @param minAmount 參數 minAmount
+   * @param pageable 參數 pageable
+   * @return 傳回 ResponseEntity<Page<TransactionResponse>>
+   */
   @GetMapping("/transactions")
   @PreAuthorize("hasRole('FINANCE_ADMIN')")
   public ResponseEntity<Page<TransactionResponse>> getAllTransactions(
@@ -43,6 +58,13 @@ public class AdminAccountController {
     return ResponseEntity.ok(records.map(this::mapToTransactionResponse));
   }
 
+  /**
+   * 方法說明。
+   *
+   * @param accountNo 參數 accountNo
+   * @param minAmount 參數 minAmount
+   * @return 傳回 ResponseEntity<byte[]>
+   */
   @GetMapping("/export")
   @PreAuthorize("hasRole('FINANCE_ADMIN')")
   public ResponseEntity<byte[]> exportTransactions(
@@ -64,6 +86,14 @@ public class AdminAccountController {
         .body(excelContent);
   }
 
+  /**
+   * 方法說明。
+   *
+   * @param accountNo 參數 accountNo
+   * @param startDate 參數 startDate
+   * @param endDate 參數 endDate
+   * @return 傳回 ResponseEntity<com.grant.financial.dto.StatisticsResponse>
+   */
   @GetMapping("/transactions/statistics")
   @PreAuthorize("hasRole('FINANCE_ADMIN')")
   public ResponseEntity<com.grant.financial.dto.StatisticsResponse> getGlobalStatistics(
