@@ -368,4 +368,84 @@ public class TransactionServiceTest {
     assertEquals(new BigDecimal("500.00"), response.totalExpense());
     verify(accountRecordRepository, times(1)).calculateStatistics(accountNo, start, end);
   }
+
+  @Test
+  void should_ReturnBatchId_When_StageImportIsSuccessful() {
+    // Arrange
+    String batchId = "BATCH-123";
+    AccountRecord record1 = new AccountRecord();
+    record1.setBatchId(batchId);
+    AccountRecord record2 = new AccountRecord();
+    record2.setBatchId(batchId);
+    java.util.List<AccountRecord> records = java.util.Arrays.asList(record1, record2);
+
+    // Act
+    String result = transactionService.stageImport(records);
+
+    // Assert
+    assertEquals(batchId, result);
+    verify(accountRecordRepository, times(1)).saveAll(records);
+  }
+
+  @Test
+  void should_ReturnNull_When_StageImportReceivesEmptyList() {
+    // Act & Assert
+    assertNull(transactionService.stageImport(null));
+    assertNull(transactionService.stageImport(java.util.Collections.emptyList()));
+    verify(accountRecordRepository, never()).saveAll(any());
+  }
+
+  @Test
+  void should_CommitBatch_When_StagingRecordsExist() {
+    // Arrange
+    String batchId = "BATCH-123";
+    AccountRecord record1 = new AccountRecord();
+    record1.setStatus(2); // Staging
+    record1.setAmount(new BigDecimal("100.00"));
+    record1.setDescription("Deposit");
+
+    AccountRecord record2 = new AccountRecord();
+    record2.setStatus(2); // Staging
+    record2.setAmount(new BigDecimal("-50.00"));
+    record2.setDescription("Withdrawal");
+
+    java.util.List<AccountRecord> records = java.util.Arrays.asList(record1, record2);
+    when(accountRecordRepository.findByBatchIdAndStatus(batchId, 2)).thenReturn(records);
+
+    // Act
+    int count = transactionService.commitBatch(batchId);
+
+    // Assert
+    assertEquals(2, count);
+    assertEquals(0, record1.getStatus()); // Mark active
+    assertEquals(0, record2.getStatus()); // Mark active
+    verify(accountRecordRepository, times(1)).saveAll(records);
+  }
+
+  @Test
+  void should_ThrowIllegalArgumentException_When_CommitBatchFindsNoRecords() {
+    // Arrange
+    String batchId = "BATCH-EMPTY";
+    when(accountRecordRepository.findByBatchIdAndStatus(batchId, 2)).thenReturn(java.util.Collections.emptyList());
+
+    // Act & Assert
+    assertThrows(IllegalArgumentException.class, () -> transactionService.commitBatch(batchId));
+    verify(accountRecordRepository, never()).saveAll(any());
+  }
+
+  @Test
+  void should_RollbackBatch_When_StagingRecordsExist() {
+    // Arrange
+    String batchId = "BATCH-123";
+    AccountRecord record = new AccountRecord();
+    record.setStatus(2);
+    java.util.List<AccountRecord> records = java.util.Collections.singletonList(record);
+    when(accountRecordRepository.findByBatchIdAndStatus(batchId, 2)).thenReturn(records);
+
+    // Act
+    transactionService.rollbackBatch(batchId);
+
+    // Assert
+    verify(accountRecordRepository, times(1)).deleteAll(records);
+  }
 }
