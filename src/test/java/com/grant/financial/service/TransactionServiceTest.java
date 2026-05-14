@@ -11,6 +11,7 @@ import com.grant.financial.exception.TransactionReversalException;
 import com.grant.financial.repository.AccountRecordRepository;
 import java.math.BigDecimal;
 import java.util.Collections;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -367,5 +368,220 @@ public class TransactionServiceTest {
     assertEquals(new BigDecimal("1000.00"), response.totalIncome());
     assertEquals(new BigDecimal("500.00"), response.totalExpense());
     verify(accountRecordRepository, times(1)).calculateStatistics(accountNo, start, end);
+  }
+
+  /**
+   * 驗證根據帳號查詢交易紀錄分頁時，是否正確呼叫 repository。
+   *
+   * <p>因為業務邏輯委託給 Repository，此測試確保引數正確傳遞並回傳結果。
+   */
+  @Test
+  void should_ReturnPageOfTransactions_When_GetTransactionsByAccountIsCalled() {
+    // Arrange
+    String accountNo = "ACC-123";
+    org.springframework.data.domain.Pageable pageable = org.springframework.data.domain.PageRequest.of(0, 10);
+    org.springframework.data.domain.Page<AccountRecord> expectedPage = new org.springframework.data.domain.PageImpl<>(Collections.emptyList());
+    when(accountRecordRepository.findByAccountNo(accountNo, pageable)).thenReturn(expectedPage);
+
+    // Act
+    org.springframework.data.domain.Page<AccountRecord> result = transactionService.getTransactionsByAccount(accountNo, pageable);
+
+    // Assert
+    assertNotNull(result);
+    assertEquals(expectedPage, result);
+    verify(accountRecordRepository, times(1)).findByAccountNo(accountNo, pageable);
+  }
+
+  /**
+   * 驗證傳入有效的 UID 時，是否正確回傳對應的交易紀錄。
+   *
+   * <p>這確保 API 查詢單筆紀錄的功能正常運作。
+   */
+  @Test
+  void should_ReturnTransaction_When_GetTransactionIsCalledWithValidUid() {
+    // Arrange
+    UUID uid = UUID.randomUUID();
+    AccountRecord expectedRecord = new AccountRecord();
+    expectedRecord.setUid(uid);
+    when(accountRecordRepository.findByUid(uid)).thenReturn(Optional.of(expectedRecord));
+
+    // Act
+    AccountRecord result = transactionService.getTransaction(uid);
+
+    // Assert
+    assertNotNull(result);
+    assertEquals(uid, result.getUid());
+    verify(accountRecordRepository, times(1)).findByUid(uid);
+  }
+
+  /**
+   * 驗證傳入無效的 UID 時，是否正確拋出例外。
+   *
+   * <p>保護業務邏輯避免回傳空值，確保查無紀錄時能明確告知。
+   */
+  @Test
+  void should_ThrowException_When_GetTransactionIsCalledWithInvalidUid() {
+    // Arrange
+    UUID uid = UUID.randomUUID();
+    when(accountRecordRepository.findByUid(uid)).thenReturn(Optional.empty());
+
+    // Act & Assert
+    IllegalArgumentException exception = assertThrows(
+        IllegalArgumentException.class, () -> transactionService.getTransaction(uid));
+    assertTrue(exception.getMessage().contains("Record not found for uid"));
+    verify(accountRecordRepository, times(1)).findByUid(uid);
+  }
+
+  /**
+   * 驗證根據複雜條件查詢交易紀錄分頁時，是否正確呼叫 repository 進行 Specification 查詢。
+   *
+   * <p>確保分頁與條件過濾功能可以正確傳遞。
+   */
+  @Test
+  void should_ReturnPageOfTransactions_When_GetAllTransactionsIsCalled() {
+    // Arrange
+    String accountNo = "ACC-123";
+    BigDecimal minAmount = new BigDecimal("100.00");
+    org.springframework.data.domain.Pageable pageable = org.springframework.data.domain.PageRequest.of(0, 10);
+    org.springframework.data.domain.Page<AccountRecord> expectedPage = new org.springframework.data.domain.PageImpl<>(Collections.emptyList());
+
+    when(accountRecordRepository.findAll(any(org.springframework.data.jpa.domain.Specification.class), eq(pageable))).thenReturn(expectedPage);
+
+    // Act
+    org.springframework.data.domain.Page<AccountRecord> result = transactionService.getAllTransactions(accountNo, minAmount, pageable);
+
+    // Assert
+    assertNotNull(result);
+    assertEquals(expectedPage, result);
+    verify(accountRecordRepository, times(1)).findAll(any(org.springframework.data.jpa.domain.Specification.class), eq(pageable));
+  }
+
+  /**
+   * 驗證批量匯入暫存區時，是否正確取得 batchId 並存入。
+   *
+   * <p>確保大批量匯入時先寫入暫存狀態 (status=2) 以供後續原子性提交。
+   */
+  @Test
+  void should_ReturnBatchId_When_StageImportIsCalledWithValidRecords() {
+    // Arrange
+    String batchId = "BATCH-001";
+    AccountRecord record = new AccountRecord();
+    record.setBatchId(batchId);
+    List<AccountRecord> records = Collections.singletonList(record);
+
+    when(accountRecordRepository.saveAll(records)).thenReturn(records);
+
+    // Act
+    String resultBatchId = transactionService.stageImport(records);
+
+    // Assert
+    assertEquals(batchId, resultBatchId);
+    verify(accountRecordRepository, times(1)).saveAll(records);
+  }
+
+  /**
+   * 驗證傳入空的列表至匯入暫存區時，是否安全地回傳 null。
+   *
+   * <p>避免處理空列表導致 NullPointerException。
+   */
+  @Test
+  void should_ReturnNull_When_StageImportIsCalledWithEmptyList() {
+    // Arrange
+    List<AccountRecord> emptyRecords = Collections.emptyList();
+
+    // Act
+    String resultBatchId = transactionService.stageImport(emptyRecords);
+
+    // Assert
+    assertNull(resultBatchId);
+    verify(accountRecordRepository, never()).saveAll(any());
+  }
+
+  /**
+   * 驗證正式提交批量紀錄時，是否將狀態更改為 Active (0) 並回傳處理筆數。
+   *
+   * <p>確保原子性提交 (Atomic Commit) 能正確批次啟用匯入的資料。
+   */
+  @Test
+  void should_CommitBatchAndReturnCount_When_CommitBatchIsCalledWithValidBatchId() {
+    // Arrange
+    String batchId = "BATCH-001";
+    AccountRecord stagingRecord = new AccountRecord();
+    stagingRecord.setStatus(2);
+    List<AccountRecord> stagingRecords = Collections.singletonList(stagingRecord);
+
+    when(accountRecordRepository.findByBatchIdAndStatus(batchId, 2)).thenReturn(stagingRecords);
+    when(accountRecordRepository.saveAll(stagingRecords)).thenReturn(stagingRecords);
+
+    // Act
+    int count = transactionService.commitBatch(batchId);
+
+    // Assert
+    assertEquals(1, count);
+    assertEquals(0, stagingRecord.getStatus());
+    verify(accountRecordRepository, times(1)).findByBatchIdAndStatus(batchId, 2);
+    verify(accountRecordRepository, times(1)).saveAll(stagingRecords);
+  }
+
+  /**
+   * 驗證當提交無效的批次 ID 時，是否拋出預期例外。
+   *
+   * <p>防止使用者提交不存在或已處理的批次紀錄。
+   */
+  @Test
+  void should_ThrowException_When_CommitBatchIsCalledWithInvalidBatchId() {
+    // Arrange
+    String invalidBatchId = "BATCH-INVALID";
+    when(accountRecordRepository.findByBatchIdAndStatus(invalidBatchId, 2)).thenReturn(Collections.emptyList());
+
+    // Act & Assert
+    IllegalArgumentException exception = assertThrows(
+        IllegalArgumentException.class, () -> transactionService.commitBatch(invalidBatchId));
+    assertTrue(exception.getMessage().contains("No staging records found for batch"));
+    verify(accountRecordRepository, times(1)).findByBatchIdAndStatus(invalidBatchId, 2);
+    verify(accountRecordRepository, never()).saveAll(any());
+  }
+
+  /**
+   * 驗證復原（撤銷）暫存批次時，是否正確刪除所有對應的暫存紀錄。
+   *
+   * <p>支援使用者發現匯入有誤時，將整批紀錄完全移除。
+   */
+  @Test
+  void should_DeleteStagingRecords_When_RollbackBatchIsCalled() {
+    // Arrange
+    String batchId = "BATCH-001";
+    List<AccountRecord> stagingRecords = Collections.singletonList(new AccountRecord());
+    when(accountRecordRepository.findByBatchIdAndStatus(batchId, 2)).thenReturn(stagingRecords);
+
+    // Act
+    transactionService.rollbackBatch(batchId);
+
+    // Assert
+    verify(accountRecordRepository, times(1)).findByBatchIdAndStatus(batchId, 2);
+    verify(accountRecordRepository, times(1)).deleteAll(stagingRecords);
+  }
+
+  /**
+   * 驗證根據條件查詢交易紀錄列表時，是否正確呼叫 repository 並回傳 List。
+   *
+   * <p>這是為匯出 Excel 準備的資料查詢邏輯。
+   */
+  @Test
+  void should_ReturnListOfTransactions_When_GetAllTransactionsListIsCalled() {
+    // Arrange
+    String accountNo = "ACC-123";
+    BigDecimal minAmount = new BigDecimal("100.00");
+    List<AccountRecord> expectedList = Collections.singletonList(new AccountRecord());
+
+    when(accountRecordRepository.findAll(any(org.springframework.data.jpa.domain.Specification.class))).thenReturn(expectedList);
+
+    // Act
+    List<AccountRecord> result = transactionService.getAllTransactionsList(accountNo, minAmount);
+
+    // Assert
+    assertNotNull(result);
+    assertEquals(expectedList, result);
+    verify(accountRecordRepository, times(1)).findAll(any(org.springframework.data.jpa.domain.Specification.class));
   }
 }
