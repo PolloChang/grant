@@ -27,3 +27,9 @@ To resolve this while maintaining the append-only ledger pattern, consider one o
 * **Test Methods Renamed**: Fixed several test methods to adhere to the `should_...` naming convention required in the AGENTS.md guidelines.
 * **Test Class Fixes**: Fixed `ExcelProcessingServiceTest` and `TransactionServiceTest` assertion/compilation errors that arose due to API changes or missing mock arguments.
 * **Added Test**: Included `should_RollbackAllRecords_When_ReversalFailsMidway` in `TransactionServiceTest.java` to test the atomic reversal requirement.
+
+## New QA Finding: Transaction Controller Unauthorized Bug
+
+* **Failing Test**: `should_ReturnUnauthorized_When_NotAuthenticated` in `TransactionControllerTest.java`
+* **Expected vs. Actual Behavior**: Expected the `/api/v1/transactions/{uid}` endpoint to return a 401 Unauthorized for unauthenticated requests when hit with a PUT method. Instead, the endpoint returned a 302 Redirection (likely to the login page).
+* **Suspected Root Cause**: `SecurityConfig.java` defines `formLogin()` which acts globally, making unauthenticated API requests redirect to the login page instead of returning a 401 response code.
