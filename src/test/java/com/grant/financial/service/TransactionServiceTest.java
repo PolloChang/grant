@@ -114,6 +114,24 @@ public class TransactionServiceTest {
   }
 
   @Test
+  void should_ThrowIllegalArgumentException_When_WithdrawAmountIsNegativeOrZero() {
+    String accountNo = "ACC123";
+    BigDecimal zeroAmount = BigDecimal.ZERO;
+    BigDecimal negativeAmount = new BigDecimal("-100.00");
+
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> transactionService.withdraw(accountNo, zeroAmount, "USD", "Withdraw zero"));
+
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> transactionService.withdraw(accountNo, negativeAmount, "USD", "Withdraw negative"));
+
+    verify(accountRecordRepository, never()).calculateBalance(accountNo);
+    verify(accountRecordRepository, never()).save(any(AccountRecord.class));
+  }
+
+  @Test
   void should_TransferSuccessfully_When_SufficientFundsAvailable() {
     String fromAccount = "ACC123";
     String toAccount = "ACC456";
