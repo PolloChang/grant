@@ -27,3 +27,10 @@ To resolve this while maintaining the append-only ledger pattern, consider one o
 * **Test Methods Renamed**: Fixed several test methods to adhere to the `should_...` naming convention required in the AGENTS.md guidelines.
 * **Test Class Fixes**: Fixed `ExcelProcessingServiceTest` and `TransactionServiceTest` assertion/compilation errors that arose due to API changes or missing mock arguments.
 * **Added Test**: Included `should_RollbackAllRecords_When_ReversalFailsMidway` in `TransactionServiceTest.java` to test the atomic reversal requirement.
+
+## New QA Finding: Phase 4 Encapsulation Defect
+**Test Class:** `UserTest.java`
+**Failing Test:** `should_ReturnUnmodifiableSet_When_GetRolesIsCalled()`
+**Expected Behavior:** According to Phase 4 `docs/PLAN.md` (封裝性強化), the `User` entity's `getRoles()` method should return a `java.util.Collections.unmodifiableSet` to prevent internal state exposure. Modifying the set should throw an `UnsupportedOperationException`.
+**Actual Behavior:** Modifying the set returned by `getRoles()` succeeds because it returns the mutable `HashSet`. The test fails with `org.opentest4j.AssertionFailedError: Expected java.lang.UnsupportedOperationException to be thrown, but nothing was thrown.`
+**Recommended Fix:** Update the `User` entity `getRoles()` method in `src/main/java/com/grant/financial/domain/entity/User.java` to return `Collections.unmodifiableSet(roles)`. Do not modify `src/test/java/com/grant/financial/domain/entity/UserTest.java` as it correctly enforces the project requirement.
