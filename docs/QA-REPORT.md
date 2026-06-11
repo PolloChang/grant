@@ -27,3 +27,10 @@ To resolve this while maintaining the append-only ledger pattern, consider one o
 * **Test Methods Renamed**: Fixed several test methods to adhere to the `should_...` naming convention required in the AGENTS.md guidelines.
 * **Test Class Fixes**: Fixed `ExcelProcessingServiceTest` and `TransactionServiceTest` assertion/compilation errors that arose due to API changes or missing mock arguments.
 * **Added Test**: Included `should_RollbackAllRecords_When_ReversalFailsMidway` in `TransactionServiceTest.java` to test the atomic reversal requirement.
+
+## Test Coverage Update: Controllers
+* Added `AccountControllerTest.java` to test user account API endpoints (`GET /api/v1/user/accounts`, `POST /api/v1/user/accounts`, `PUT /api/v1/user/accounts/{uid}`).
+* Added `AdminAccountControllerTest.java` to test admin account API endpoints (`GET /api/v1/admin/accounts`, `GET /api/v1/admin/transactions`, `GET /api/v1/admin/export`, `GET /api/v1/admin/transactions/statistics`).
+* Added `UserManagementControllerTest.java` to test user management endpoints (`POST /api/v1/admin/users/list`, `POST /api/v1/admin/users/create`, `POST /api/v1/admin/users/details`, `POST /api/v1/admin/users/update`, `POST /api/v1/admin/users/disable`, `POST /api/v1/admin/users/enable`).
+* Added `WebControllerTest.java` to test web UI routing (`/login`, `/`, `/onboarding`, `/admin/users`, `/admin/accounts`).
+* All newly added tests pass successfully alongside the existing test suite via `./gradlew clean test`.
