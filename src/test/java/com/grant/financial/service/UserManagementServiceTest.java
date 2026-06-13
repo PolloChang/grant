@@ -149,4 +149,56 @@ class UserManagementServiceTest {
     assertNull(testUser.getDisableReason());
     verify(userRepository, times(1)).save(testUser);
   }
+
+  /**
+   * 測試 {@link UserManagementService#listUsers(org.springframework.data.domain.Pageable)} 方法。
+   * <p>應傳回包含使用者回應 DTO 的分頁結果。</p>
+   */
+  @Test
+  void should_ReturnUsers_When_ListUsers() {
+    org.springframework.data.domain.Pageable pageable = org.springframework.data.domain.PageRequest.of(0, 10);
+    org.springframework.data.domain.Page<User> page = new org.springframework.data.domain.PageImpl<>(java.util.List.of(testUser));
+    when(userRepository.findAll(pageable)).thenReturn(page);
+
+    org.springframework.data.domain.Page<UserResponse> result = userManagementService.listUsers(pageable);
+
+    assertNotNull(result);
+    assertEquals(1, result.getTotalElements());
+    UserResponse response = result.getContent().get(0);
+    assertEquals("testuser", response.username());
+    assertTrue(response.roles().contains("ROLE_USER"));
+    assertEquals(0, response.status());
+    verify(userRepository, times(1)).findAll(pageable);
+  }
+
+  /**
+   * 測試 {@link UserManagementService#getUserDetail(UUID)} 方法。
+   * <p>當使用者存在時，應傳回使用者回應 DTO。</p>
+   */
+  @Test
+  void should_ReturnUserDetail_When_GetUserDetail() {
+    when(userRepository.findByUid(testUid)).thenReturn(Optional.of(testUser));
+
+    UserResponse response = userManagementService.getUserDetail(testUid);
+
+    assertNotNull(response);
+    assertEquals(testUid.toString(), response.uid());
+    assertEquals("testuser", response.username());
+    assertTrue(response.roles().contains("ROLE_USER"));
+    assertEquals(0, response.status());
+    verify(userRepository, times(1)).findByUid(testUid);
+  }
+
+  /**
+   * 測試 {@link UserManagementService#getUserDetail(UUID)} 方法。
+   * <p>當使用者不存在時，應拋出 IllegalArgumentException 例外。</p>
+   */
+  @Test
+  void should_ThrowException_When_UserNotFoundOnGetUserDetail() {
+    UUID unknownUid = UUID.randomUUID();
+    when(userRepository.findByUid(unknownUid)).thenReturn(Optional.empty());
+
+    assertThrows(IllegalArgumentException.class, () -> userManagementService.getUserDetail(unknownUid));
+    verify(userRepository, times(1)).findByUid(unknownUid);
+  }
 }
