@@ -27,3 +27,20 @@ To resolve this while maintaining the append-only ledger pattern, consider one o
 * **Test Methods Renamed**: Fixed several test methods to adhere to the `should_...` naming convention required in the AGENTS.md guidelines.
 * **Test Class Fixes**: Fixed `ExcelProcessingServiceTest` and `TransactionServiceTest` assertion/compilation errors that arose due to API changes or missing mock arguments.
 * **Added Test**: Included `should_RollbackAllRecords_When_ReversalFailsMidway` in `TransactionServiceTest.java` to test the atomic reversal requirement.
+
+## QA Finding: Transaction Atomicity - Unbalanced Transfers
+
+## Summary
+The system fails to enforce strict atomicity when processing batches with unbalanced transfers. The expected `IllegalStateException` is not thrown when transferring funds that do not sum to 0.
+
+## Details
+In `TransactionServicePhase3IT.java`, the test `should_ThrowException_OnUnbalancedTransfers` expects an `IllegalStateException` to be thrown. However, the current implementation in `TransactionService.commitBatch` only logs a warning and proceeds to activate the records.
+
+## Expected Behavior
+`commitBatch` should throw an `IllegalStateException` if `totalTransferBalance` is not exactly equal to zero.
+
+## Actual Behavior
+`commitBatch` logs a warning ("Transfers in batch {} do not sum to 0. Diff: {}") and continues to commit the batch.
+
+## Suspected Root Cause
+The `commitBatch` method in `TransactionService.java` currently contains logic to detect unbalanced transfers but only logs a warning using `log.warn(...)`. It explicitly states in a comment that it does not throw an exception to allow partial commits, which contradicts the strict atomicity requirements defined in `docs/project/05-phase3-testing-plan.md`. The logic should be updated to throw an `IllegalStateException`.
