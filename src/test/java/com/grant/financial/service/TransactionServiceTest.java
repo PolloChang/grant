@@ -27,6 +27,26 @@ public class TransactionServiceTest {
   @InjectMocks private TransactionService transactionService;
 
   @Test
+  void should_CallRepository_When_GetStatistics() {
+    String accountNo = "ACC123";
+    java.time.LocalDateTime startDate = java.time.LocalDateTime.now().minusDays(7);
+    java.time.LocalDateTime endDate = java.time.LocalDateTime.now();
+    com.grant.financial.dto.StatisticsResponse expectedResponse =
+        new com.grant.financial.dto.StatisticsResponse(
+            new BigDecimal("1000.00"), new BigDecimal("500.00"));
+
+    when(accountRecordRepository.calculateStatistics(accountNo, startDate, endDate))
+        .thenReturn(expectedResponse);
+
+    com.grant.financial.dto.StatisticsResponse actualResponse =
+        transactionService.getStatistics(accountNo, startDate, endDate);
+
+    assertEquals(expectedResponse, actualResponse);
+    verify(accountRecordRepository, times(1))
+        .calculateStatistics(accountNo, startDate, endDate);
+  }
+
+  @Test
   void should_ReturnBalance_When_BalanceIsRequested() {
     String accountNo = "ACC123";
     when(accountRecordRepository.calculateBalance(accountNo)).thenReturn(new BigDecimal("1000.00"));
